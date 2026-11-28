@@ -763,17 +763,25 @@ meta() {
   if (c == '[' || c == 'O')
     switch ((int)(c = TTYget())) {
       default: return ring_bell();
-      case EOF: MUST_NOT_HAPPEN(true);
-                return CSeof;
+      case EOF: MUST_NOT_HAPPEN(true); return CSeof;
+
       case 'A': return h_prev();         // Arrow UP
       case 'B': return h_next();         // Arrow DOWN
       case 'C': return right_pressed();  // Arrow RIGHT
       case 'D': return left_pressed();   // Arrow LEFT
-      case '3': switch ((int)(c = TTYget())) {
-                  case EOF: MUST_NOT_HAPPEN(true);
-                            return CSeof;
-                  case '~': return del_pressed();    // DEL key in Linux terminals; cu and picoterm uses it
-                }
+
+      // END is commonly known as [[F or [[4~
+      case '4': if ((int)(c = TTYget()) != '~') return ring_bell();
+                /* FALLTHROUGH */
+      case 'F': return end_pressed();   // END
+      // HOME is commonly known as [[H or [[1~
+      case '1': if ((int)(c = TTYget()) != '~') return ring_bell();
+                /* FALLTHROUGH */
+      case 'H': return home_pressed();   // HOME
+      
+      // DEL is commonly known as [[3~ . One-byte DEL (0x7f) do not reach here and are processed before
+      case '3': if ((int)(c = TTYget()) != '~') return ring_bell();
+                return del_pressed();    // DEL key in Linux terminals; cu and picoterm uses it
     }
 
 
