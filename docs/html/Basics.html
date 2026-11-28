@@ -167,70 +167,110 @@ User interacts with the shell through the Serial interface (UART or USB-CDC) by 
 <p><h3 id=keyboard><a href="#top">&#8686;</a>Keyboard use & key bindings</h3></p>
 
 <p>
-  These keys are recognized by ESPShell:
+<table border="1" cellspacing="0" cellpadding="6">
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action / Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>[ENTER]</td>
+      <td>Execute a command or interrupt the currently running command.</td>
+    </tr>
+    <tr>
+      <td>[ARROWS]</td>
+      <td>Arrow keys are automatically detected. Left/Right move the cursor, Up/Down navigate through command history.</td>
+    </tr>
+    <tr>
+      <td>[DEL]</td>
+      <td>Delete the character to the right of the cursor. Automatically detected.</td>
+    </tr>
+    <tr>
+      <td>[BACKSPACE]</td>
+      <td>Delete the character to the left of the cursor. Depending on your terminal, some configuration may be required (see below).</td>
+    </tr>
+    <tr>
+      <td>[HOME] and [END]</td>
+      <td>Move the cursor to the beginning or end of the line. Both keys are automatically detected.</td>
+    </tr>
+    <tr>
+      <td>[TAB]</td>
+      <td>Quickly move between words. You can also switch between command arguments. Press TAB repeatedly to cycle through them.</td>
+    </tr>
+    <tr>
+      <td>Ctrl+R</td>
+      <td>Search command history. Press Ctrl+R and start typing. Press &lt;ENTER&gt; to find a previously entered command.</td>
+    </tr>
+    <tr>
+      <td>Ctrl+K</td>
+      <td>Delete everything from the cursor to the end of the line.</td>
+    </tr>
+    <tr>
+      <td>Ctrl+L</td>
+      <td>Clear the screen, preserve the current input, enable colors and display the prompt.</td>
+    </tr>
+    <tr>
+      <td>Ctrl+Z</td>
+      <td>Same as typing "exit" + &lt;ENTER&gt;. Move one level up in the command hierarchy. Useful for leaving subdirectories.</td>
+    </tr>
+    <tr>
+      <td>Ctrl+C</td>
+      <td>Pause the running sketch. Resume it with the "resume" command.</td>
+    </tr>
+    <tr>
+      <td>[ESC]56[ESC]</td>
+      <td>Enter an arbitrary ASCII character: press &lt;ESC&gt;, enter the ASCII code (1–3 digits), then press &lt;ESC&gt; again.<br>
+      Example: send a break signal (Ctrl+C, ASCII code 3): &lt;ESC&gt;3&lt;ESC&gt;</td>
+    </tr>
+    <tr>
+      <td>[ESC] [BACKSPACE]</td>
+      <td>While &lt;BACKSPACE&gt; deletes one character, &lt;ESC&gt; + &lt;BACKSPACE&gt; deletes one word.</td>
+    </tr>
+  </tbody>
+</table>
 </p>
-<p>
-<pre>
-  Key             | Meaning / Action performed
-  ----------------+---------------------------------------------------------------
-  [ENTER]         | Execute commands, interrupt running commands
-                  |
-  [ARROWS]        | Arrows: move cursor &larr; or &rarr;. Up &uarr; and &darr; down arrows scroll 
-                  | through the command history.
-                  |
-  [DEL]           | As in Notepad
-                  |
-  [BACKSPACE]     | As in Notepad
-                  |
- [HOME] and [END] | These two do not work. Instead use Ctrl+A as &lt;HOME&gt; and Ctrl+E
-                  | as &lt;END&gt;.
-                  |
-   [TAB]          | Quick jump from one word in the line to another. Fast switching
-                  | between command arguments: continously press to cycle through
-                  | all arguments/words in the command line
-                  |
-  Ctrl+R          | History search. Press Ctrl+R and start typing. Press &lt;ENTER&gt; 
-                  | to search for command executed before
-                  |
-  Ctrl+K          | Clear the line from cursor to the end
-                  |
-  Ctrl+L          | Clear the screen, keep user input, enable colors and show a hint
-                  |
-  Ctrl+Z          | Same as entering "exit" and pressing &lt;ENTER&gt; : moves up one level
-                  | in command hierarchy: there are main commands and commands that 
-                  | are arranged as subdirectories. Ctrl+Z is used to exit such subdirectories.
-                  |
-  Ctrl+C          | Suspend sketch execution. Resume with "resume" command.
-                  |
-  [ESC] 56 [ESC]  | Entering an arbitrary ASCII character: Press &lt;ESC&gt;, then enter 1, 2 or 3 digit 
-                  | decimal ASCII code and pressing &lt;ESC&gt; again.
-                  | Example: Send a break (Ctrl+C, ascii code 3) : &lt;ESC&gt;3&lt;ESC&gt;
-                  |
-[ESC] [BACKSPACE] | While &lt;BACKSPACE&gt; simply erases 1 character, pressing &lt;ESC&gt; and then &lt;BACKSPACE&gt;
-                  | will erase 1 word
 
-</pre>
-</p><p>
- Please note that help page on key combinations can be obtained by executing 
- shell command "? keys":
+<p>
+<strong>BACKSPACE and DEL behavior.</strong>
+Different terminal programs use different control codes for the BACKSPACE key.
+By default, ESPShell interprets 0x08 (Ctrl+H) as BACKSPACE
+and 0x7F (Ctrl+?) as DEL.
+If your terminal sends 0x7F when you press BACKSPACE,
+you can change this behavior by executing:
 </p>
+
+<pre>var bs_del 1</pre>
+
+<p>
+After that, 0x7F will be interpreted as BACKSPACE instead of DEL.
+The DEL key will continue to work independently, using a separate escape sequence.
+</p>
+
+<p>
+You can open the built-in keyboard shortcuts reference by executing the shell command <b>"? keys"</b>:
+</p>
+
 <p align=center>
 <img src="i/keys.jpg" width="70%" height="70%" /><br>
-<i>Fig. 3: Built-in help page <b>? keys</b></i>
-</p>
-<p>
- By entering "? keys" command one can find key combinations which can be 
- used on "dumb" terminals: if (for example) arrows keys in your terminal
- are not working correctly then you can use Ctrl+F and Ctrl+B as an alternative:
- Ctrl+F moves cursor [F]orward (&rarr;), Ctrl+B moves it backwards (&larr;)
-</p><p>
- Keys should be more or less intuitive for Linux shell users.
-</p>
-<p>
-  <i>NOTE: Simple terminal programs like Arduino Serial Monitor can not send Ctrl+C and Ctrl+Z keycodes
-  which are essential in GSM/LTE modems.</i>
+<i>Fig. 3: Built-in help displayed by the <b>? keys</b> command</i>
 </p>
 
+<p>
+The <b>"? keys"</b> command also lists keyboard shortcuts that work even in "primitive" terminal programs.
+For example, if the arrow keys don't work correctly in your terminal, you can use Ctrl+F and Ctrl+B instead:
+Ctrl+F moves the cursor forward (&rarr;), while Ctrl+B moves it backward (&larr;).
+</p>
+
+<p>
+Key assignments should be more or less intuitive for Linux shell users.
+</p>
+
+<p>
+<i>NOTE: Simple terminal programs, such as the Arduino Serial Monitor, cannot send Ctrl+C and Ctrl+Z.
+These key combinations are sometimes essential, for example, when working with GSM/LTE modems.</i>
+</p>
 <p>
 <h2 id=short><a href="#top">&#8686;</a>Autocompletion vs Incompletion</h2>
 </p><p>
