@@ -80,7 +80,7 @@ static void __attribute__((constructor)) _nv_storage_init() {
 
 // Save some vital configuration parameters to the NV storage:
 // hostid and the timezone information
-//
+// TODO: add as a shell command "nvs save"
 static bool nv_save_config() {
 
     nvs_handle_t handle;
@@ -93,8 +93,10 @@ static bool nv_save_config() {
     }
 
     // Write values
-    nvs_set_str(handle, "hostid", PromptID);
-    nvs_set_str(handle, "tz", Time.zone);
+    nvs_set_str(handle, "hostid", PromptID);      // HostID
+    nvs_set_str(handle, "tz", Time.zone);         // Time Zone
+    nvs_set_u8(handle, "bs_del", (uint8_t)bs_del);// BACKSPACE is DEL
+
       if ((err = nvs_commit(handle)) != ESP_OK)
         q_printf("%% NVS commit failed: %s", esp_err_to_name(err));
 
@@ -124,9 +126,9 @@ static bool nv_load_config() {
     if (Time.zone[0])
       time_apply_zone();
 
-    anykey_pressed();
+    anykey_pressed(); // flush input queue
 
-    q_printf("%% Press any key to skip automout and autoexec..");
+    q_printf("%% Press any key to skip automount and autoexec..");
     q_delay(1000);
     if (anykey_pressed()) {
       q_print("Skip\r\n");

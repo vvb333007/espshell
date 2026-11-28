@@ -216,14 +216,14 @@ TTYputs(const unsigned char *p) {
 
 // display a character in a human-readable form:
 // normal chars are displayed as is
-// Crel+Key or ESC+Key sequences are displayed as ^Key or M-Key
-// DEL is "^?"
+// Ctrl+Key or ESC+Key sequences are displayed as ^Key or M-Key
+// 
 static void
 TTYshow(unsigned char c) {
-  if (c == DEL) {
+  /*if (c == DEL) {
     TTYput('^');
     TTYput('?');
-  } else if (ISCTL(c)) {
+  } else*/ if (ISCTL(c)) {
     TTYput('^');
     TTYput(UNCTL(c));
   } else
@@ -281,7 +281,7 @@ keep_trying:
   if (!Color && ColorAuto && c < ' ' && c != '\n' && c != '\r' && c != '\t')
       Color = true;
 #endif
-
+  //fprintf(stderr,"[%02x]\r\n",c);
   return c;
 }
 
@@ -769,6 +769,11 @@ meta() {
       case 'B': return h_next();         // Arrow DOWN
       case 'C': return right_pressed();  // Arrow RIGHT
       case 'D': return left_pressed();   // Arrow LEFT
+      case '3': switch ((int)(c = TTYget())) {
+                  case EOF: MUST_NOT_HAPPEN(true);
+                            return CSeof;
+                  case '~': return del_pressed();    // DEL key in Linux terminals; cu and picoterm uses it
+                }
     }
 
 
@@ -815,15 +820,22 @@ emacs(unsigned int c) {
   return s;
 }
 
-static int bypass_qm = 0;
+static int bypass_qm = 0; // A convar. Bypass '?' hotkey
+
+// A convar. Treat 0x7f terminal code received from a client as a BACKSPACE instead of DEL
+static int bs_del = 0;    
 
 static EL_STATUS
 TTYspecial(unsigned int c) {
   if (ISMETA(c))
     return CSdispatch;
-
-  if (c == DEL)
-    return del_pressed();
+  // linux terminals send backspace as 0x7f, windows terminals send it as 0x08 while 0x7f is a delete key
+  // So in Linux pressing a backspace results in a DEL. 
+  // 
+  if (c == DEL) {
+    return bs_del ? backspace_pressed() : del_pressed();
+    // return del_pressed();
+  }
 
 #if WITH_HELP
   if ((c == '?') && !bypass_qm) {

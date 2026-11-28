@@ -1402,7 +1402,7 @@ KEYWORDS_REG(files)
 KEYWORDS_DECL(nvs) {
 
   KEYWORDS_BEGIN
-
+  
   { "ls", cmd_nvs_ls, MANY_ARGS,
     HELPK("% \"<b>ls [PATH]</>\r\n"
           "%\r\n"

@@ -861,6 +861,7 @@ static  void espshell_initonce() {
     convar_add(ls_show_dir_size);  // enable/disable dir size counting for "ls" command
     convar_add(pcnt_unit);         // PCNT unit which is used by "count" command
     convar_add(bypass_qm);         // enable/disable "?" as a context help hotkey
+    convar_add(bs_del);           // treat 0x7f code as a backspace, not delete
     convar_add(bypass_va);         // disable address checks, qlib.h
     convar_add(tbl_min_len);       // buffers whose length is > printhex_tbl (def: 16) are printed as fancy tables
     convar_add(ledc_res);          // Override PWM duty cycle resolution bitwidth: Duty range is from 0 to (2**ledc_res-1)
@@ -925,6 +926,10 @@ static void espshell_task(const void *arg) {
     while (!console_isup())
       q_delay(CONSOLE_UP_POLL_DELAY);
     
+#if ESP_IDF_VERSION > ESP_IDF_VERSION_VAL(5, 5, 4)
+    // https://github.com/espressif/esp-idf/issues/18849
+    heap_caps_monitor_local_minimum_free_size_start();
+#endif
 
 #if DISABLE_TWDT
     // Disable TaskWatchdog
