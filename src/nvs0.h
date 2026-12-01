@@ -95,7 +95,7 @@ static bool nv_save_config() {
     // Write values
     nvs_set_str(handle, "hostid", PromptID);      // HostID
     nvs_set_str(handle, "tz", Time.zone);         // Time Zone
-    nvs_set_u8(handle, "bs_del", (uint8_t)bs_del);// BACKSPACE is DEL
+    //nvs_set_u8(handle, "bs_del", (uint8_t)bs_del);// BACKSPACE is DEL
 
       if ((err = nvs_commit(handle)) != ESP_OK)
         q_printf("%% NVS commit failed: %s", esp_err_to_name(err));

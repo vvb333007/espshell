@@ -355,6 +355,12 @@ static bool pin_is_reserved(unsigned char pin) {
 #  error "ESP-IDF version 5.x.x or higher is required: update your Arduino Core"
 #endif
 
+#if ESP_IDF_VERSION_MAJOR > 5
+#  define gpio_pad_select_gpio rom_gpio_pad_select_gpio
+#  define gpio_matrix_in rom_gpio_matrix_in
+#  define gpio_matrix_out rom_gpio_matrix_out
+#endif
+
 // Read GPIO configuration: pull up/down, input enable/disable etc.
 // Previously it was a call to gpio_ll_get_io_config( ... ) a function with many arguments, but
 // ESP-IDF 5.5 has breaking change (changed arguments of gpio_ll_get_io_config() to a single struct).

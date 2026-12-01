@@ -84,7 +84,11 @@
 #include <soc/efuse_reg.h>
 #include <hal/gpio_ll.h>
 #include <driver/gpio.h>
-#include <driver/pcnt.h>
+#if ESP_IDF_VERSION_MAJOR < 6
+#  include <driver/pcnt.h>
+#else
+#  include <driver/pulse_cnt.h>
+#endif
 #include <driver/uart.h>
 #include <rom/gpio.h>
 #include <esp_timer.h>
@@ -433,7 +437,12 @@ static int espshell_command(char *p, argcargv_t *aa);
 #include "cpu.h"                // cpu-related command handlers  
 #include "pwm.h"                // PWM component
 #include "pin.h"                // GPIO manipulation
-#include "count.h"              // Pulse counter / frequency meter
+#if ESP_IDF_VERSION_MAJOR < 6
+#  include "legacy/count.h"     // Pulse counter / frequency meter, Arduino Core 3.x.x,  legacy driver, well tested
+#else
+#  include "count.h"            // Pulse counter / frequency meter, Arduino Core 4.x.x., new PCNT driver, minimal testing
+#endif
+
 #include "i2c.h"                // i2c generic interface
 #include "spi.h"                // spi generic interface. Not functional, unused
 #include "uart.h"               // uart generic interface

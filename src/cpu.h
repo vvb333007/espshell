@@ -75,6 +75,10 @@ static inline __attribute__((always_inline)) uint32_t cpu_ticks() {
 #  define CONFIG_XTAL_FREQ 40
 #endif
 
+#if ESP_IDF_VERSION_MAJOR > 5
+#define esp_sleep_get_wakeup_cause esp_sleep_get_wakeup_causes
+#endif
+
 // Default values (or "expected values")
 static unsigned short CPUFreq  = CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ,  
                       APBFreq  = APB_CLK_FREQ / 1000000,
@@ -396,7 +400,17 @@ static const char *Rr_desc_percore[] = {
 // Because of the above we keep sleep counter in RTC SLOW MEM, while Reset_counter
 // is storted in .noinit AND in RTC_SLOW_MEM
 //
+#if ESP_IDF_VERSION_MAJOR > 5
+static void  _cpu_reset_sleep_init() {
+
+  static bool once = false;
+  if (once)
+    return;
+  once = true;
+#else
 static void __attribute__((constructor)) _cpu_reset_sleep_init() {
+#endif
+
 
   if ((Reset_reason = esp_reset_reason()) > ESP_RST_CPU_LOCKUP)
     Reset_reason = 0;
@@ -404,15 +418,18 @@ static void __attribute__((constructor)) _cpu_reset_sleep_init() {
   switch (Reset_reason) {
     case ESP_RST_DEEPSLEEP:
       Sleep_count++;
+      // TODO: FIXME:
+      // Returns BLUETOOTH when coming back from a deepsleep on P4. 
       if ((Wakeup_source = (unsigned int)esp_sleep_get_wakeup_cause()) >= sizeof(Ws_desc) / sizeof(char *))
         Wakeup_source = 0;
-      // FALLTHROUGH
-    //case ESP_RST_INT_WDT:
-    //case ESP_RST_USB:
-    case ESP_RST_POWERON:
+
       Reset_count = Reset_count2;
-      // FALLTHROUGH
+      break;
+    case ESP_RST_POWERON:
+      Reset_count = Reset_count2 = 0;
+      break;
     default:
+      break;
   };
 
   // Reset_count is located in .noinit so it survives "reload" command. However, a deep sleep trashes .noinit section
@@ -954,6 +971,13 @@ static int cmd_uptime(UNUSED int argc, UNUSED char **argv) {
 #undef XX
 
   q_printf("%u second%s ago\r\n", PPA(sec));
+
+  /* ESP-IDF 6.x.x has broken esp_reset_reason(): called from a constructor it returns 0
+   * so we call it here explicitly.
+   */
+#if ESP_IDF_VERSION_MAJOR > 5
+  _cpu_reset_sleep_init();
+#endif
 
   q_printf("%% Reset reason: \"%s</>\"\r\n", Rr_desc[Reset_reason]);
 
