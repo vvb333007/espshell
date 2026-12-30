@@ -430,7 +430,7 @@ ceol() {
 
   for (extras = 0, i = Point, p = &Line[i]; i <= End; i++, p++) {
     TTYput(' ');
-    if (ISCTL(*p)) {
+    if (i >= 0 && ISCTL(*p)) {   // Point can be negative, see clear_line()
       TTYput(' ');
       extras++;
     }
@@ -961,7 +961,9 @@ readline(const char *pro) {
   }
 
   //DISPOSE(Screen);
-  DISPOSE(H.Lines[--H.Size]);
+  // "history off" executed by another task could have emptied the history already
+  if (H.Size > 0)
+    DISPOSE(H.Lines[--H.Size]);
 
   return (char *)line;
 }

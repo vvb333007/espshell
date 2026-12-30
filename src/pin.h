@@ -335,11 +335,11 @@ static void __attribute__((constructor)) _pin_cache_gpios() {
 
 
 //
-static bool inline __attribute__((const)) pin_isreal(uint8_t const pin) {
+static bool inline __attribute__((const)) pin_isreal(unsigned int const pin) {
   return pin != GPIO_MATRIX_CONST_ZERO_INPUT && pin != GPIO_MATRIX_CONST_ONE_INPUT;
 }
 //
-static bool inline __attribute__((const)) pin_isvirtual(uint8_t const pin) {
+static bool inline __attribute__((const)) pin_isvirtual(unsigned int const pin) {
   return pin == GPIO_MATRIX_CONST_ZERO_INPUT || pin == GPIO_MATRIX_CONST_ONE_INPUT;
 }
 
@@ -413,7 +413,7 @@ static const char *iomux_funame(unsigned char pin, unsigned char func) {
 //
 
 static int cmd_show_iomux(UNUSED int argc, UNUSED char **argv) {
-  unsigned char pin,i;
+  unsigned int pin,i;
 
   bool pd, pu, ie, oe, od, slp_sel;
   uint32_t drv, fun_sel, sig_out;
@@ -444,6 +444,8 @@ static int cmd_show_iomux(UNUSED int argc, UNUSED char **argv) {
   // Read optional "finish by" pin number
   if (argc > 3)
     stop_pin = q_atol(argv[3], stop_pin);
+  if (stop_pin > PIN_MAX)
+    stop_pin = PIN_MAX;
 
   if (start_pin != 0 || stop_pin != PIN_MAX) 
     HELP(q_printf( "%% NOTE: Displaying only pins <i>%u..%u</>. Use \"<i>show iomux</>\" to display all\r\n",start_pin,stop_pin));
@@ -660,14 +662,14 @@ static bool pin_not_exist_notice(unsigned char pin) {
 }
 
 // pin number is in range and is a valid GPIO number?
-static inline bool pin_exist_silent(unsigned char pin) {
+static inline bool pin_exist_silent(unsigned int pin) {
   return  pin == GPIO_MATRIX_CONST_ONE_INPUT || 
           pin == GPIO_MATRIX_CONST_ZERO_INPUT ||
         ((pin < NUM_PINS) && (((uint64_t)1 << pin) & SOC_GPIO_VALID_GPIO_MASK));
 }
 
 
-static inline bool pin_exist(unsigned char pin) {
+static inline bool pin_exist(unsigned int pin) {
   return pin_exist_silent(pin) ? true
                                : pin_not_exist_notice(pin);
 }
@@ -789,11 +791,11 @@ static inline bool pin_is_input_only_pin(int pin) {
 // strapping pins as per Technical Reference (a 64bit bitmask)
 //
 #ifdef CONFIG_IDF_TARGET_ESP32
-#  define STRAPPING_PINS ((1 | (1 << 2) | (1 << 5) | (1 << 12) | (1 << 15))
+#  define STRAPPING_PINS ((1 | (1 << 2) | (1 << 5) | (1 << 12) | (1 << 15)))
 #elif defined(CONFIG_IDF_TARGET_ESP32S2)
-#  define STRAPPING_PINS ((1ULL | (1ULL << 45) | (1ULL << 46))
+#  define STRAPPING_PINS ((1ULL | (1ULL << 45) | (1ULL << 46)))
 #elif defined(CONFIG_IDF_TARGET_ESP32S3)
-#  define STRAPPING_PINS ((1ULL | (1ULL << 3) | (1ULL << 45) | (1ULL << 46))
+#  define STRAPPING_PINS ((1ULL | (1ULL << 3) | (1ULL << 45) | (1ULL << 46)))
 #elif defined(CONFIG_IDF_TARGET_ESP32C3)
 #  define STRAPPING_PINS ((1 << 2) | (1 << 8) | (1 << 9))
 #elif defined(CONFIG_IDF_TARGET_ESP32C6)

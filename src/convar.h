@@ -252,10 +252,10 @@ static const char *convar_typename2(struct convar *var) {
   //
   if (var->isp) {
     MUST_NOT_HAPPEN(out[i - 1] != '*'); // must not happen
-    sprintf(&out[i - 1],"%s[%u]",var->name,var->counta); // TODO: review is needed for buffer overrun
+    snprintf(&out[i - 1], sizeof(out) - (i - 1), "%s[%u]",var->name,var->counta);
   } else {
     out[i] = ' ';
-    strcpy(&out[i + 1],var->name); // TODO: review is needed for buffer overrun
+    strlcpy(&out[i + 1], var->name, sizeof(out) - (i + 1));
   }
 
   return out;
@@ -286,6 +286,16 @@ static struct convar *convar_get(char *name) {
   if ((br = (char *)q_findchar(name,'[')) != NULL) {
 
     static char name0[CONVAR_NAMELEN_MAX] = { 0 };
+
+    // Work on a copy: /name/ is an argv[] element and may belong to an alias. Must be kept intact, otherwise second
+    // execution of the same alias will see "buff" instead of "buff[11]"
+    char copy[CONVAR_NAMELEN_MAX + CONVAR_COUNTLEN_MAX];
+    if (strlcpy(copy, name, sizeof(copy)) >= sizeof(copy)) {
+      q_print("% <e>Variable name is too long</>\r\n");
+      return NULL;
+    }
+    br = copy + (br - name);
+    name = copy;
     char *index = br + 1;
 
     *br = '\0';
@@ -328,7 +338,8 @@ static struct convar *convar_get(char *name) {
     memset(&var0,0,sizeof(var0));
     snprintf(name0,sizeof(name0) - 1,"%s[%u]",var->name,idx);
     var0.name = name0;
-    var0.ptr = (char *)(var->gpp) + idx * var->sizea;
+    // Pointer could have been changed by the sketch since it was registered: always use its current value
+    var0.ptr = (char *)(*(void **)var->ptr) + idx * var->sizea;
     var0.isf = var->isfa;
     var0.isp = var->ispa;
     var0.isu = var->isua;
@@ -709,6 +720,12 @@ static int cmd_var(int argc, char **argv) {
   if ((var = convar_get(argv[1])) == NULL)
     return 1;
 
+  // An array: its .ptr points to our own .gpp, overwriting it means we loose the array address
+  if (var->ptr == (void *)&var->gpp) {
+    q_printf("%% <e>\"%s\" is an array, use \"%s[INDEX]\"</>\r\n", var->name, var->name);
+    return 1;
+  }
+
   if (var->isf) {
     if (isfloat(argv[2])) {
       u.fval = q_atof(argv[2], 0);
@@ -758,6 +775,10 @@ report_and_exit:
       }
     } else 
       return 2;
+  }
+  if (!is_valid_address(var->ptr, var->size)) {
+    q_printf("%% <e>Address %p is not writeable</>\r\n", var->ptr);
+    return CMD_FAILED;
   }
   memcpy(var->ptr, &u, var->size);
   return 0;

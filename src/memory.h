@@ -72,7 +72,7 @@ static int memory_display_content(unsigned char *address,  // starting address
                                   bool isp,                // display as %p?
                                   bool force_hex) {              // force display as %x
 
-  if (count * length > s_dump_lim * 1024) {
+  if ((uint64_t)count * length > (uint64_t)(s_dump_lim < 0 ? 0 : s_dump_lim) * 1024) {
 
 q_printf("%%\r\n"
          "%% You requested to display > %u KiB of binary data. That is too much for a\r\n"
@@ -238,7 +238,7 @@ static int cmd_show_memory_address(int argc, char **argv) {
   if (type_is_specified == false)
     isu = true;
 
-  if (!is_valid_address(address, count * length)) {
+  if ((uint64_t)count * length > ESP32_MAX_ADDR || !is_valid_address(address, count * length)) {
     HELP(q_print("% Bad address . Use \"show memory map\" to see valid address ranges\r\n"));
     return 2; //argv[2] is bad
   }

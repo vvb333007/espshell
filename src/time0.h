@@ -144,8 +144,8 @@ static int cmd_time_zone(int argc, char **argv) {
   if (!q_strcmp(argv[2],"none"))
     val = 0;
   else {
-    val = userinput_read_timespec(argc, argv, 2, NULL) / 1000000ULL; // convert to seconds
-    if (val < 60) {
+    val = userinput_read_timespec(argc, argv, 2, NULL) / 1000000LL; // convert to seconds
+    if (val > -60 && val < 60) {
       //timespec without a time specifier defaults to seconds but we assume hours
       // i.e. "time zone 1" will read as 1 hour
       val = val * 3600ULL;
@@ -161,8 +161,8 @@ static int cmd_time_zone(int argc, char **argv) {
 
   snprintf(Time.zone,sizeof(Time.zone),"UTC%c%02d:%02d",
                             val < 0 ? '+' : '-', //Note that sign is inverted! This is specified in timezone format standart
-                            (int )val / 3600,
-                            ((int )val % 3600) / 60);
+                            abs((int )val) / 3600,
+                            (abs((int )val) % 3600) / 60);
   
   time_apply_zone();
   q_printf("%% Set TZ=\"%s\", local time has been adjusted\r\n",Time.zone);

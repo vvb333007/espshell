@@ -76,7 +76,7 @@ static inline __attribute__((always_inline)) uint32_t cpu_ticks() {
 #endif
 
 #if ESP_IDF_VERSION_MAJOR > 5
-#define esp_sleep_get_wakeup_cause esp_sleep_get_wakeup_causes
+//#define esp_sleep_get_wakeup_cause esp_sleep_get_wakeup_causes
 #endif
 
 // Default values (or "expected values")
@@ -88,8 +88,8 @@ RTC_DATA_ATTR static uint32_t Sleep_count = 0;   // Number of times CPU returned
 RTC_DATA_ATTR static uint32_t Reset_count2 = 0;  // backup area
 RTC_NOINIT_ATTR static uint32_t Reset_count;     // Number of times CPU was rebooted (including deep sleep reboots)
 
-static unsigned char Reset_reason = 1;   // Last reset cause (index to Rr_desc). precached at startup
-static unsigned char Wakeup_source = 0;  // Wakeup source that caused wakeup event (index to Ws_desc)
+static unsigned int Reset_reason = 1;   // Last reset cause (index to Rr_desc). precached at startup
+static unsigned int Wakeup_source = 0;  // Wakeup source that caused wakeup event (index to Ws_desc)
 
 // The main purpose of this global variable is to attract user attention to "nap alarm" command.
 // Thats why there is no default wakeup source nor default wakeup interval
@@ -420,9 +420,9 @@ static void __attribute__((constructor)) _cpu_reset_sleep_init() {
       Sleep_count++;
       // TODO: FIXME:
       // Returns BLUETOOTH when coming back from a deepsleep on P4. 
-      if ((Wakeup_source = (unsigned int)esp_sleep_get_wakeup_cause()) >= sizeof(Ws_desc) / sizeof(char *))
+      if ((Wakeup_source = esp_sleep_get_wakeup_cause()) >= sizeof(Ws_desc) / sizeof(char *))
         Wakeup_source = 0;
-
+//fprintf(stderr,"Wakeup_source is %u, %u\r\n",Wakeup_source, esp_sleep_get_wakeup_cause() );
       Reset_count = Reset_count2;
       break;
     case ESP_RST_POWERON:
@@ -992,9 +992,9 @@ static int cmd_uptime(UNUSED int argc, UNUSED char **argv) {
   //
   if (Sleep_count) {
 
-    q_printf("%% Returned from sleep: <i>%lu time%s</> (sequental), wakeup caused by <i>%s</>\r\n",
+    q_printf("%% Returned from sleep: <i>%lu time%s</> (sequental), wakeup caused by <i>%s [%u]</>\r\n",
              PPA(Sleep_count),
-             Ws_desc[Wakeup_source]);
+             Ws_desc[Wakeup_source], Wakeup_source);
 
     // Nap_alarm_time2 resides in RTC_SLOW_MEMORY, which is
     // not cleared after waking up from a deep sleep and is not changed by "nap alarm" command

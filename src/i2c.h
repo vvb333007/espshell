@@ -120,6 +120,9 @@ static int cmd_i2c_read(int argc, char **argv) {
     q_printf("%% Size adjusted to the maxumum: %u bytes\r\n", size);
   }
 
+  if (size < 1)
+    return 2;
+
   unsigned char data[size];
 
   if (i2c_isup(iic)) {

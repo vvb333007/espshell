@@ -155,6 +155,7 @@ static bool nv_load_config() {
       // execute autoexec commands
       length = sizeof(cmd);
 
+      cmd[0] = '\0'; // otherwise "automount" is executed twice when "autoexec" is not set
       nvs_get_str(handle, "autoexec", cmd, &length);
       cmd[sizeof(cmd) - 1] = '\0';
 
@@ -742,6 +743,10 @@ static int cmd_nvs_set(int argc, char **argv) {
                             char *text = NULL;
                             if ((siz = userinput_join(argc, argv, 2, &text)) >= 0) {
                               if (type == NVS_TYPE_STR) {
+                                if (text == NULL) { // out of memory
+                                  err = ESP_FAIL;
+                                  break;
+                                }
                                 text[siz] = '\0'; // this buffer has extra bytes at the end which can be used to zero-terminate the string
                                 err = nvs_set_str(handle,  argv[1], text);
                               } else if (siz)
@@ -910,11 +915,12 @@ static int cmd_nvs_new(int argc, char **argv) {
                           if (end < argc) {
                             l = userinput_join(argc, argv, end, &blob);
                             if (l < 1) {
+          q_free(blob);
                               blob = foo;
                               l = 1;
                             }
                           }
-                          err = nvs_set_blob(handle, argv[1], blob, l); break;
+                          err = nvs_set_blob(handle, argv[1], blob, l);
                           if (blob != foo)
                             q_free(blob);
                           break; 

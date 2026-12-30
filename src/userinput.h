@@ -234,7 +234,12 @@ static int userinput_find_handler(argcargv_t *aa) {
 
   // quick test: commands starting from "/" are aliases, short for "exec alias"
   // We reassign argv[1] to point to argv[0]+1 so exec sees its argument
-  if (aa->argv[0][0] == '/') {
+  // NOTE: in alias editing mode everything is stored, not executed
+  if (aa->argv[0][0] == '/'
+#if WITH_ALIAS
+      && key != KEYWORDS(alias)
+#endif
+     ) {
     aa->gpp = cmd_exec;
 
     // NOTE: MEM_INC2 macro in argify() guarantees that argv[1] is a valid writeable address, even if argc==1

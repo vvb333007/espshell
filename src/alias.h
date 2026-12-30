@@ -167,7 +167,10 @@ struct alias *alias_by_name(const char *name) {
   struct alias *al = atomic_load_explicit(&Aliases, memory_order_acquire);
   // once al is loaded it is safe to walk through the list even if it is being modified: modification happens
   // only to the /Aliases/ variable itself, no existing ->next pointers are modified
-  if (likely(name && *name))
+  // Empty name: return NULL, not the first alias in the list
+  if (!name || !*name)
+    return NULL;
+
     for (; al; al = al->next)
       //if (!q_strcmp(name, al->name))
       if (!strcmp(name, al->name)) // can't use loose strcmp here: test and test2 would match
@@ -370,6 +373,13 @@ static int alias_exec(struct alias *al) {
 
   int ret = 0;
   argcargv_t *p;
+  static _Thread_local uint8_t depth = 0; // alias can execute itself, directly or via another alias
+
+  if (depth >= 4) {
+    q_printf("%% <e>Alias \"%s\": too many nested aliases</>\r\n", al->name);
+    return CMD_FAILED;
+  }
+  depth++;
     
   rw_lockr(&al->rw);
     
@@ -383,6 +393,7 @@ static int alias_exec(struct alias *al) {
     }
   }
   rw_unlockr(&al->rw);
+  depth--;
   return ret;
 }
 

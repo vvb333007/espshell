@@ -504,7 +504,7 @@ static signed char  Echop = 0;               // "Previous" state of the /Echo/. 
 static const char *ansi_tags['z' - 'a' + 1] = {
   // Foreground color
   ['b' - 'a'] = "\07\033[1;97m",   // [b]old bright white
-  ['d' - 'a'] = "\07\033[37m",     // [d]ark white  (<b><d> Bold Dark White</>)
+  ['d' - 'a'] = "\05\033[37m",     // [d]ark white  (<b><d> Bold Dark White</>)
   ['e' - 'a'] = "\05\033[95m",     // [e]rror message (bright magenta)
   ['i' - 'a'] = "\010\033[33;93m", // [i]important information (eye-catching bright yellow)
   ['n' - 'a'] = "\04\033[0m",      // [n]ormal colors. cancels all tags
@@ -525,7 +525,7 @@ static const char *ansi_tags['z' - 'a' + 1] = {
   ['f' - 'a'] = "\05 📁",
   ['v' - 'a'] = "\03✔",
   ['x' - 'a'] = "\03✖",
-  ['a' - 'a'] = "\09⚠️⚠"
+  ['a' - 'a'] = "\011⚠️⚠"
 #else
   ['f' - 'a'] = "\03DIR",
   ['v' - 'a'] = "\03[v]",
@@ -544,10 +544,14 @@ static const char *ansi_tags['z' - 'a' + 1] = {
 // NOTE: tag </> is a synonym for <n>, i.e. a "normal" text attributes
 static __attribute__((const)) const char *tag2ansi(char tag) {
 
-  if (Color || (tag == 'f' || tag == 'v' || tag == 'x'))
-    return (tag == '/') ? ansi_tags['n' - 'a'] + 1
-                        : (tag >= 'a' && tag <= 'z' ? ansi_tags[tag - 'a'] + 1
-                                                    : NULL);
+  if (Color || (tag == 'f' || tag == 'v' || tag == 'x')) {
+    const char *seq = NULL;
+    if (tag == '/')
+      tag = 'n';
+    if (tag >= 'a' && tag <= 'z')
+      seq = ansi_tags[tag - 'a'];   // NULL if tag is not defined (e.g. <p> or <h>)
+    return seq ? seq + 1 : NULL;
+  }
   return NULL;
 }
 
@@ -1203,7 +1207,8 @@ static bool q_atomac(const char *text, unsigned char *out) {
     while(*text && k < 6) {
       if (ishex2(text)) {
         out[k++] = hex2uint8(text);
-        text++;
+        if (*++text == '\0')   // single digit at the end of the string
+          break;
       }
       text++;
     }
@@ -1337,8 +1342,8 @@ static inline float q_atof(const char *p, float def) {
 static int IRAM_ATTR q_strcmp(const char *partial, const char *full) {
 
   // Quick reject
-  if (unlikely(partial == NULL &&
-               full    == NULL &&
+  if (unlikely(partial == NULL ||
+               full    == NULL ||
               *partial == '\0'))
     return 1;
 

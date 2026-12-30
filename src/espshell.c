@@ -245,10 +245,10 @@ static int   files_touch(const char *);
 static FILE *files_fopen(const char *, const char *);
 static void files_fclose(FILE *);
 static bool pin_is_input_only_pin(int pin);
-static bool inline __attribute__((const)) pin_isreal(uint8_t const pin);
-static bool inline __attribute__((const)) pin_isvirtual(uint8_t const pin);
-static bool pin_exist(unsigned char pin);
-static bool pin_exist_silent(unsigned char pin);
+static bool inline __attribute__((const)) pin_isreal(unsigned int const pin);
+static bool inline __attribute__((const)) pin_isvirtual(unsigned int const pin);
+static bool pin_exist(unsigned int pin);
+static bool pin_exist_silent(unsigned int pin);
 static bool pin_is_reserved(unsigned char pin);
 static bool pin_can_wakeup(uint8_t pin);
 
@@ -504,7 +504,10 @@ static const struct keywords_t *change_command_directory(
 static void espshell_display_error(int ret, int argc, char **argv) {
     
   MUST_NOT_HAPPEN(argc < 1);
-  MUST_NOT_HAPPEN(ret >= argc);
+
+  // Handler complains about an argument past the end of argv: something is missing
+  if (ret >= argc)
+    ret = CMD_MISSING_ARG;
 
   // ret>0 ? ret is the index of a failed argv
   if (ret > 0) q_printf(Error_Arg, NEE(ret), argv[ret]); else
@@ -657,7 +660,11 @@ static int
 espshell_command(char *p, argcargv_t *aa) {
   
   int bad = CMD_FAILED;
-  
+
+  // /keywords/ is thread-local: it is NULL when called from a sketch task (espshell_exec()) or from an "ifcond" alias
+  if (keywords_get() == NULL)
+    keywords_set(main);
+
   // _One_ of function arguments MUST be NULL:
   MUST_NOT_HAPPEN(((aa != NULL) && (p != NULL)) || ((aa == NULL) && (p == NULL)));
   
@@ -759,6 +766,12 @@ free_p_and_exit:
             aa->has_core = 1;
         }
       }
+      // Nothing but "&" was entered. Keep /argc/ intact: this /aa/ may belong to an alias and can be executed again
+      if (aa->argc < 2) {
+        q_print("% Command name is expected before the \"&\"\r\n");
+        userinput_unref(aa);
+        return CMD_FAILED;
+      }
       aa->has_amp = 1;
       aa->argc--; // remove "&XX.YY"
     }
@@ -820,7 +833,7 @@ int espshell_exec(const char *p) {
       *nl = '\0';
 
     if (NULL == ( sub = q_strdup(c, MEM_TMP))) {
-      free(c0);
+      q_free(c0);
       return -1;
     }
 

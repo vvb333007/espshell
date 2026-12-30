@@ -908,11 +908,10 @@ static void ifc_delete0(int num, bool all) {
       if (i >= NO_TRIGGER)
         ifc_enable_periodic_timers();
 
-      // If we were processing an ifcond chain that belongs to a GPIO - we are done.
-      if (!all && (num <= 0))
-        break;
-
     }
+    // If we were processing an ifcond chain that belongs to a GPIO - we are done (even if the chain is empty)
+    if (!all && (num <= 0))
+      break;
   }
   rw_unlockw(&ifc_rw);
 
@@ -965,9 +964,9 @@ static void ifc_clear0(int num, bool all) {
       }
 
       // If we were deleting/clearing ifconds for specified GPIO - break the "for" loop, we are done
-      if (!all && num <= 0)
-        break;
     } // if ifconds[i]
+    if (!all && num <= 0)
+      break;
   } // for each pin
   rw_unlockr(&ifc_rw);
 }
@@ -1202,7 +1201,7 @@ bad_gpio_number:
         q_print("% A GPIO number is expected after the \"gpio\" keyword\r\n");
         return CMD_FAILED;
       }
-      if ((num = q_atoi(argv[3], -1)) < 0)
+      if ((num = q_atoi(argv[3], -1)) < 0 || num >= NUM_PINS)
         goto bad_gpio_number;
 
       if (argv[1][0] == 'd') 

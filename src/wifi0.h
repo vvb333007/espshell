@@ -146,7 +146,8 @@ static const char *Wifi_auth[] = {
 static const char *Wifi_cipher[] = {
     "NONE",    "WEP40",     "WEP104",      "TKIP",
     "CCMP",    "TKIP_CCMP", "AES_CMAC128", "SMS4",
-    "GCMP",    "GCMP256",   "AES_GMAC128", "AES_GMAC256"
+    "GCMP",    "GCMP256",   "AES_GMAC128", "AES_GMAC256",
+  "UNKNOWN" // WIFI_CIPHER_TYPE_UNKNOWN == 12
 };
 
 

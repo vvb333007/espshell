@@ -255,6 +255,8 @@ static bool help_page_for_inputline(unsigned char *raw0) {
     argc = argify((unsigned char *)raw, (unsigned char ***)&argv);
 
     if (argc < 1) {
+      if (argv)
+        q_free((void *)argv);
 
       q_free(raw);
       return false;

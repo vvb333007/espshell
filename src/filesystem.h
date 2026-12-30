@@ -151,7 +151,7 @@ static int files_getline(char **buf, unsigned int *size, FILE *fp) {
     if ((*buf = (char *)q_malloc((*size = 128), MEM_GETLINE)) == NULL)
       return -1;
 
-  if (feof(fp))
+  if (feof(fp) || ferror(fp)) // read error does not set EOF: don't loop forever
     return -1;
 
   wp = *buf;           // buffer write pointer
@@ -180,8 +180,9 @@ static int files_getline(char **buf, unsigned int *size, FILE *fp) {
       char *tmp;
       int written_so_far = wp - *buf;
 
-      if ((tmp = (char *)q_realloc(*buf, (*size *= 2), MEM_GETLINE)) == NULL)
+      if ((tmp = (char *)q_realloc(*buf, (*size * 2), MEM_GETLINE)) == NULL)
         return -1;
+      *size *= 2;
 
       // update pointers
       *buf = tmp;
@@ -239,7 +240,8 @@ static const char *files_set_cwd(const char *cwd) {
   //
   const char *ret = files_get_cwd();
 
-  if (keywords_get() == KEYWORDS(files)) {
+  // /prom/ is shared: a background task must not overwrite the prompt with its own CWD
+  if (is_foreground_task() && keywords_get() == KEYWORDS(files)) {
     
     snprintf(prom,
             sizeof(prom),
@@ -360,6 +362,7 @@ const esp_partition_t *files_partition_by_label(const char *label) {
           (part->type == ESP_PARTITION_TYPE_DATA) &&
           !q_strcmp(label, part->label))
         break;
+      part = NULL; // not a match. Otherwise the last partition in the table is returned
     } while ((it = esp_partition_next(it)) != NULL);
   
     // NULL is ok here
@@ -408,9 +411,9 @@ static char *normalize_path(char *path) {
         if (j == 2)
           break;
       }
-    } else if (*src == '.' && src[1] == '/' && *(src - 1) == '/') {
-    // Process "/./": ignore "./"
-        src += 2;
+    } else if (*src == '.' && (src[1] == '/' || src[1] == '\0') && *(src - 1) == '/') {
+    // Process "/./" and trailing "/.": ignore "./"
+        src += src[1] ? 2 : 1;
     } else
     // Process all other symbols: just copy them
         *dst++ = *src++;
@@ -537,10 +540,13 @@ static bool files_usage_stats(int i, uint64_t *total, uint64_t *used, uint64_t *
     // FAT is special: its info getter returns /total/ and /free/ unlike spiffs and littlefs
     // which return /total/ and /used/. Also, the first arg is a mountpoint, not partition
     // TODO: total and avail may be NULL!!!
-      if (ESP_OK != esp_vfs_fat_info(mountpoints[i].mp, total, avail))
+      uint64_t fat_total = 0, fat_avail = 0;
+      if (ESP_OK != esp_vfs_fat_info(mountpoints[i].mp, &fat_total, &fat_avail))
         return false;
+      if (total) *total = fat_total;
+      if (avail) *avail = fat_avail;
       if (used)
-        *used = total - avail;
+        *used = fat_total - fat_avail;
       break;
 #endif
 
@@ -759,7 +765,7 @@ static int files_remove(const char *path0, int depth) {
 
   char path[MAX_PATH + 16];  
   bool src_is_dot;
-  char dot_slash[] = "./";
+  static char dot_slash[] = "./"; // static: stays in argv[] after return
 
   if (depth < 1)
     return 0;
@@ -1022,7 +1028,7 @@ static const char *files_path_last_component(const char *path) {
 static bool files_copy(const char *src, const char *dst) {
 
   const int blen = 5 * 1024; // TODO: use SPIRAM if available 64k buffer
-  ssize_t rd = -1, wr = -1;
+  ssize_t rd = -1, wr = 0; // wr==0: source file can be empty
 
   if (src && dst && (*src == '/' || *src == '\\') && (*dst == '/' || *dst == '\\')) {
     char *buf;
@@ -2130,7 +2136,7 @@ static int cmd_files_ls(int argc, char **argv) {
   int plen;
 
   if (argc > 1) { //TODO: files_path_is_dot() here
-    char dot_slash[] = "./";
+    static char dot_slash[] = "./"; // static: stays in argv[] after return
     if (argv[1][0] == '.' && argv[1][1] == '\0')
       argv[1] = dot_slash;
     p = files_full_path(argv[1], PROCESS_ASTERISK);
@@ -2384,9 +2390,7 @@ static int cmd_files_insdel(int argc, char **argv) {
     }
   } else {
     if (argc > 3)
-      count = q_atol(argv[3], 1);
-    else
-      goto free_memory_and_return;
+      count = q_atol(argv[3], 1); // default is 1 line
   }
 
   while (!feof(f)) {
@@ -2410,6 +2414,10 @@ static int cmd_files_insdel(int argc, char **argv) {
       }
       fwrite(p, 1, r, t);
       fwrite("\n", 1, 1, t);
+    } else {
+      // Out of memory: leave original file untouched
+      q_print("% <e>Out of memory, file is not changed</>\r\n");
+      goto free_memory_and_return;
     }
   }
   // have to close files so unlink() and rename() could do their job
@@ -2607,7 +2615,7 @@ static int cmd_files_format(int argc, char **argv) {
 static int cmd_files_mv(int argc, char **argv) {
 
   UNUSED bool src_is_dot;
-  char dot_slash[] = "./";
+  static char dot_slash[] = "./"; // static: stays in argv[] after return
 
   if (argc < 3)
     return CMD_MISSING_ARG;
@@ -2632,6 +2640,10 @@ static int cmd_files_mv(int argc, char **argv) {
     if (!files_path_exist_dir(dpath)) {  // dst is a file?
                                          // file to file copy
 file_to_file:
+      if (!strcmp(spath, dpath)) {
+        q_print("% <e>Source and destination are the same file</>\r\n");
+        return 0;
+      }
       unlink(dpath);                                   // remove destination file if it exists TODO: -f to force deletion
 dir_to_dir:      
       q_printf("%% Moving/renaming \"%s\" to \"%s\".. ", spath, dpath);  // report
@@ -2740,7 +2752,7 @@ static int dir_cp_callback(const char *path, void *aux) {
 static int cmd_files_cp(int argc, char **argv) {
 
   bool src_is_dot;
-  char dot_slash[] = "./"; // autoreplace user's "." (a single dot) with "./"
+  static char dot_slash[] = "./"; // static: stays in argv[] after return // autoreplace user's "." (a single dot) with "./"
   unsigned int processed = 0;
 
   if (argc < 3)
@@ -2771,6 +2783,10 @@ static int cmd_files_cp(int argc, char **argv) {
     if (!files_path_exist_dir(dpath)) {  // dst is a file?
                                          // file to file copy
 file_to_file:
+      if (!strcmp(spath, dpath)) {
+        q_print("% <e>Source and destination are the same file</>\r\n");
+        return 0;
+      }
       unlink(dpath);                                  // remove destination file if it exists
       q_printf("%% Copy %s to %s.. ", spath, dpath);  // report
       if (files_copy(spath, dpath)) {                 // copy src->dst (single file)

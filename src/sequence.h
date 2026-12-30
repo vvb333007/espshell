@@ -1011,6 +1011,8 @@ static int cmd_seq_bytes(int argc, char **argv) {
   // Read user input to a continous buffer
   len = userinput_join(argc, argv, 1, &out);
   if (len < 1 || !out) {
+    if (out)
+      q_free(out);
 cancel_and_return:
     q_print("% Out of memory");
     return CMD_FAILED;
@@ -1081,6 +1083,8 @@ static int cmd_seq_capture(int argc, char **argv) {
   // Read symbols count and the timeout value
   if (argc > 2) {
     num_syms = q_atol(argv[2], num_syms);
+    if (num_syms > 4096) // TODO: find out real boundaries
+      return 2;
     if (num_syms)
       rbuf_size = num_syms;
     if (argc > 3)
