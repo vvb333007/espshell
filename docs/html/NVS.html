@@ -83,7 +83,7 @@ To exit the NVS editor, use <b>exit</b> or press Ctrl+Z.
 <p>
 To view NVS data, three commands are used: <b>cd</b>, <b>ls</b>, and <b>dump</b>. The “dump” command is only necessary
 when <b>ls</b> is not enough: for example, <b>ls</b> shows only the first 42 characters of string values, and only
-the length and first 16 bytes of binary (blob) data.
+the length of binary (blob) data.
 </p>
 <p>
 The <b>ls</b> command accepts a single optional parameter — a namespace. If omitted, the namespace set by <b>cd</b> is used.
@@ -425,10 +425,10 @@ If the <i>NVS_PATH</i> parameter is omitted, the current namespace will be expor
 <p>
 The <code>espshell</code> namespace contains several entries that ESPShell reads at startup. These entries affect the boot process.
 </p><p>
-Both variables are strings. The <code>autoexec</code> variable typically contains something like <code>"exec /ffat/autoexec.sh"</code> — a command that will be executed by the shell after the partitions have been automatically mounted.
+Both variables are strings. The <code>autoexec</code> variable typically contains something like <code>"exec /ffat/autoexec.esh"</code> — a command that will be executed by the shell after the partitions have been automatically mounted.
 The shell executes the <code>exec</code> command, which launches the user script — <code>/ffat/autoexec.esh</code> in this example.
 </p><p>
-Similarly, the <code>automount</code> variable contains a command string, for example <code>"files; mount ffat /ffat ; exit"</code>. Note the semicolons: they can be used to execute multiple commands in sequence. Semicolons are supported only in this variable; in the regular CLI, a semicolon is not a command separator.
+Similarly, the <code>automount</code> variable contains a command string, for example <code>"files; mount ffat /ffat ; exit"</code>. Note the semicolons: they can be used to execute multiple commands in sequence. Semicolons work in both variables; in the regular CLI, a semicolon is not a command separator. The command string can be up to 127 characters long.
 </p><p>
 <pre>
 p4@esp32-nvs(📁 /)>cd espshell
@@ -445,7 +445,10 @@ p4@esp32-nvs(📁 /espshell)>
 </pre>
 </p>
 <p>
-The <code>automount</code> and <code>autoexec</code> variables are processed in the following order: the shell checks the state of the bootstrap pin. If the pin is HIGH, both commands are skipped. If the pin is LOW, the shell reads the <code>automount</code> variable and executes its contents as a shell command. Immediately afterward, the shell reads the <code>autoexec</code> variable and executes the command string it contains.
+The <code>automount</code> and <code>autoexec</code> variables are processed in the following order: at startup the shell prints "Press any key to skip automount and autoexec.." and waits for 1 second. If a key was pressed, both variables are skipped. Otherwise the shell reads the <code>automount</code> variable and executes its contents as a shell command. Immediately afterward, the shell reads the <code>autoexec</code> variable and executes the command string it contains.
+</p>
+<p>
+The easiest way to set <code>hostid</code> (the device name displayed in the prompt) is the "<b>hostid</b> <i>NAME</i>" command. Only letters, digits, "_", "-" and "." are allowed.
 </p>
 
 </body>

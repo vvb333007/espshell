@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta charset="UTF-8">
   <title>ESPShell : Sketch Variables</title>
   <link rel="stylesheet" href="espshell.css">
 </head>
@@ -133,7 +134,7 @@ To access a specific array element, use an index, just like in C:
     % int table[5] = 6;
     esp32#>
 </pre></p><p>
-This syntax can also be used to access memory pointed to by a pointer. When using an index on a pointer variable, ESPShell will display a warning, as it cannot determine valid memory bounds.
+This syntax can also be used to access memory pointed to by a pointer. Be careful: ESPShell does not know where the valid memory ends and will not warn you.
 </p><p>
 Here's another example of displaying a variable:
 </p><p><pre>

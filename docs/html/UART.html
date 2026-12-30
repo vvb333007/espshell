@@ -54,13 +54,17 @@ UARTs are accessed using the "<b>uart</b> <i>UART_NUMBER</i>" command. After exe
  % "read"     : Read data from UART
  % "tap"      : Talk to UART device
  % "write"    : Send bytes over this UART
+ % "show"     : Show settings
+ % "invert"   : Invert signals
+ % "mode"     : UART modes
+ % "pin"      : Change UART pins
  % "exit"     : Exit
  esp32-uart1>
 </pre>
 <p>
-The output above shows that there are 6 UART-specific commands available, along with 2 common commands ("?" and "exit"). The question mark prints the command list, and "exit" (or Ctrl+Z) exits the UART configuration mode.
+The output above shows that there are 10 UART-specific commands available, along with 2 common commands ("?" and "exit"). The question mark prints the command list, and "exit" (or Ctrl+Z) exits the UART configuration mode.
 </p><p>
-You can also use global commands from within the UART context. For example, the "<b>pin</b>" command works inside "esp32-uart1>" as well.
+You can also use global commands from within the UART context. For example, the "<b>count</b>" command works inside "esp32-uart1>" as well. The exceptions are "<b>pin</b>" and "<b>show</b>": UART has its own commands with these names.
 </p>
 
 <table>
@@ -101,7 +105,7 @@ You can also use global commands from within the UART context. For example, the 
 
   <tr><td><p>read</p></td><td>
     <p><b>read</b></p>
-    <p>Reads all bytes available at the moment of execution. Printable characters (including \t, \n, \r) are shown as-is. Non-printable characters are shown as "\0xAB", where AB is the hex value.</p>
+    <p>Reads all bytes available at the moment of execution. Printable characters (including \t, \n, \r) are shown as-is. Non-printable characters are shown as "\xAB", where AB is the hex value.</p>
   </td></tr>
 
   <tr><td><p>write</p></td><td>
@@ -137,6 +141,40 @@ You can also use global commands from within the UART context. For example, the 
 </pre>
 <p>This example shows how to set up a UART and send the "ATI" command to a device on UART2. The first "write" sends junk, the second sends a valid command. "read" retrieves the modem's response.</p>
   </td></tr>
+  <tr><td><p>show</p></td><td>
+    <p><b>show</b></p>
+    <p>Displays UART settings: baud rate, data bits, parity, flow control.</p>
+<pre>
+  esp32-uart1>show
+</pre>
+  </td></tr>
+
+  <tr><td><p>pin</p></td><td>
+    <p><b>pin</b> [<b>rx</b>|<b>tx</b>|<b>rts</b>|<b>cts</b> <i>NUM</i>]*</p>
+    <p>Changes pins of a running UART. Only the pins which have to be changed can be specified.</p>
+<pre>
+  esp32-uart1>pin rx 10
+  esp32-uart1>pin tx 10 rx 11 rts 22
+</pre>
+  </td></tr>
+
+  <tr><td><p>invert</p></td><td>
+    <p><b>invert</b> [<b>rx</b>|<b>tx</b>|<b>cts</b>|<b>dsr</b>]* | <b>none</b></p>
+    <p>Inverts the given signals. Use "<b>invert none</b>" to turn inversion off.</p>
+<pre>
+  esp32-uart1>invert rx tx
+  esp32-uart1>invert none
+</pre>
+  </td></tr>
+
+  <tr><td><p>mode</p></td><td>
+    <p><b>mode</b> <b>normal</b>|<b>half</b>|<b>coldet</b>|<b>app</b>|<b>irda</b></p>
+    <p>Selects the UART mode: <b>normal</b> is a regular UART, <b>half</b> is half-duplex RS485 (controlled by the RTS pin), <b>coldet</b> is RS485 with collision detection, <b>app</b> is RS485 controlled by the application, <b>irda</b> is IrDA. RS485 modes require a transceiver chip.</p>
+<pre>
+  esp32-uart1>mode half
+</pre>
+  </td></tr>
+
 </table>
 
 <h2 id=tap><a href="#top">&#8686;</a>Talking Directly to the Device</h2>

@@ -17,7 +17,7 @@ These macros have <i>default</i> values, which are also the <i>recommended</i> s
 <pre>
 // -- Compile-time settings BEGIN --
 //
-#define ESPSHELL_VERSION "0.99.12"
+#define ESPSHELL_VERSION "0.99.17"
 
 //#define MEMTEST 1              
 #define WITH_TIME 1
@@ -34,7 +34,7 @@ These macros have <i>default</i> values, which are also the <i>recommended</i> s
 #define WITH_SPIFFS 1            
 #define WITH_LITTLEFS 1          
 #define WITH_FAT 1               
-#define WITH_SD 1                
+#define WITH_SD 0                
 
 #define MOUNTPOINTS_NUM 5        
 #define STARTUP_ECHO 1           
@@ -61,7 +61,7 @@ By "automated access", we mean cases where another piece of software and/or hard
 <tr><th>Settings</th><th>H<sub>uman</sub></th><th>M<sub>achine</sub></th><th>Meaning</th></tr>
 
 <tr><td><p><b>AUTOSTART</b></p></td><td><p><b>1</b></p></td><td><p><b>1</b></p></td><td><p>Set to 0 for manual shell start (by calling <b>espshell_start()</b>).</p></td></tr>
-<tr><td><p><b>STACKSIZE</b></p></td><td><p><b>5000</b></p></td><td><p><b>4000</b></p></td><td><p>Shell task stack size in bytes.</p></td></tr>
+<tr><td><p><b>STACKSIZE</b></p></td><td><p><b>5120</b></p></td><td><p><b>4000</b></p></td><td><p>Shell task stack size in bytes.</p></td></tr>
 <tr><td><p><b>WITH_NVS</b></p></td><td><p><b>1</b></p></td><td><p><b>1</b></p></td><td><p>Set to 0 to disable the NVS editor.</p></td></tr>
 <tr><td><p><b>WITH_ALIAS</b></p></td><td><p><b>1</b></p></td><td><p><b>1</b></p></td><td><p>Set to 0 to disable alias support.</p></td></tr>
 <tr><td><p><b>WITH_WIFI</b></p></td><td><p><b>1</b></p></td><td><p><b>1</b></p></td><td><p>Set to 0 to disable WiFi.</p></td></tr>
@@ -79,7 +79,11 @@ By "automated access", we mean cases where another piece of software and/or hard
 <tr><td><p><b>WITH_SPIFFS</b></p></td><td><p><b>1</b></p></td><td><p><b>1</b></p></td><td><p>Enable support for SPIFFS filesystem.</p></td></tr>
 <tr><td><p><b>WITH_LITTLEFS</b></p></td><td><p><b>1</b></p></td><td><p><b>1</b></p></td><td><p>Enable support for LittleFS.</p></td></tr>
 <tr><td><p><b>WITH_FAT</b></p></td><td><p><b>1</b></p></td><td><p><b>1</b></p></td><td><p>Enable support for FAT (required if you enable <b>WITH_SD</b>).</p></td></tr>
-<tr><td><p><b>WITH_SD</b></p></td><td><p><b>1</b></p></td><td><p><b>1</b></p></td><td><p>Enable FAT filesystem on SD/TF card via SPI.</p></td></tr>
+<tr><td><p><b>WITH_SD</b></p></td><td><p><b>0</b></p></td><td><p><b>0</b></p></td><td><p>Enable FAT filesystem on SD/TF card via SPI.</p></td></tr>
+<tr><td><p><b>WITH_TARFS</b></p></td><td><p><b>0</b></p></td><td><p><b>0</b></p></td><td><p>Enable support for <a href="https://github.com/vvb333007/tarfs">TarFS</a>, a read-only filesystem.</p></td></tr>
+<tr><td><p><b>WITH_SPI</b></p></td><td><p><b>0</b></p></td><td><p><b>0</b></p></td><td><p>Enable SPI commands.</p></td></tr>
+<tr><td><p><b>WITH_LANG</b></p></td><td><p><b>0</b></p></td><td><p><b>0</b></p></td><td><p>Set to 1 for the experimental Russian user interface.</p></td></tr>
+<tr><td><p><b>WITH_SPEED</b></p></td><td><p><b>0</b></p></td><td><p><b>0</b></p></td><td><p>Set to 1 to optimize for speed (-O2) instead of size (-Os).</p></td></tr>
 <tr><td><p><b>DIR_RECURSION_DEPTH</b></p></td><td><p><b>127</b></p></td><td><p><b>127</b></p></td><td><p>Maximum allowed directory nesting depth. Reduce this value if you encounter crashes when working with filesystems.</p></td></tr>
 <tr><td><p><b>SEQUENCES_NUM</b></p></td><td><p><b>10</b></p></td><td><p><b>10</b></p></td><td><p>Maximum number of <a href="Pulse_Generator.html">pulse sequences</a> available to the "sequence" command. Reduce (minimum is 1) to save DRAM.</p></td></tr>
 <tr><td><p><b>STARTUP_PORT</b></p></td><td><p><b>0 (or 99)</b></p></td><td><p><b>0 (or 99)</b></p></td><td><p>UART number (0–2 or 99 for USB-CDC) where the shell will be deployed at startup. By default, ESPShell starts on either UART0 or USB-CDC.</p></td></tr>

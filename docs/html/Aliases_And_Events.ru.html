@@ -12,10 +12,10 @@
   <ul>
     <li><a href="#wit">Что это такое, вообще? Короткий пример.</a></li>
     <li><a href="#cee">Алиасы : создание, редактирование и исполнение</a></li>
-    <li><a href="#show">Отображение информации об алиасах</a></li>
+    <li><a href="#cee">Отображение информации об алиасах</a></li>
     <li><a href="#ifcond">Условия, события и действия: команда "<b>if</b>"</a></li>
     <li><a href="#every">Переодические действия: команда "<b>every</b>"</a></li>
-    <li><a href="#ifcond_show">Отображение информации об условиях IF/EVERY</a></li>
+    <li><a href="#show_ifs">Отображение информации об условиях IF/EVERY</a></li>
  </ul>
 </p>
 
@@ -53,11 +53,6 @@
 </pre>
 </p>
 
-<p align=center>
-<img src="i/watertank.jpg" width="70%" height="70%" alt="Water Tank Scheme" /><br>
-<i>Рис. 1: Схема подключения и общая идея</i>
-</p>
-
 <p>
 Датчики состоят из двух проводов, которые замыкаются водой в баке. Когда вода касается датчика, на его выходе появляется высокий уровень (HIGH), а когда уровень воды падает ниже датчика — он переходит в низкий (LOW).
 </p>
@@ -84,8 +79,8 @@
 
 <pre>
 esp32#>alias motor_on
-esp32-alias>pin 4 high delay 3000 low
-esp32-alias>pin 4 low 2 high
+esp32-alias>pin 20 high delay 3000 low
+esp32-alias>pin 21 high
 esp32-alias>Hello World!
 </pre>
 
@@ -98,8 +93,8 @@ esp32-alias>Hello World!
 <pre>
   esp32-alias>list
   % Alias "motor_on":
-  % 1: pin 4 high delay 3000 low
-  % 2: pin 2 high 4 low
+  % 1: pin 20 high delay 3000 low
+  % 2: pin 21 high
   % 3: Hello World!
   % --- END ---
 </pre>
@@ -109,8 +104,8 @@ esp32-alias>Hello World!
   esp32-alias><b>del 3</b>
   esp32-alias><b>list</b>
   % Alias "motor_on":
-  % 1: pin 4 high delay 3000 low
-  % 2: pin 4 low 2 high
+  % 1: pin 20 high delay 3000 low
+  % 2: pin 21 high
   % --- END ---
 </pre>
 <b>ПРИМЕЧАНИЕ:</b> команда "delete" без аргументов удаляет последнюю строку. "delete all" — очищает весь алиас.
@@ -120,7 +115,7 @@ esp32-alias>Hello World!
 Теперь создадим алиас "<b>motor_off</b>":
 <pre>
   esp32#>alias motor_off
-  esp32-alias>pin 2 low 4 low
+  esp32-alias>pin 20 low 21 low
   esp32-alias>quit
   esp32#>
 </pre>
@@ -135,13 +130,13 @@ esp32-alias>Hello World!
 <p>
 GPIO2 — нижний датчик, GPIO4 — верхний. Когда вода доходит до верхнего, напряжение на GPIO4 <i>повышается</i>. Когда опускается ниже нижнего — напряжение на GPIO2 <i>падает</i>.
 
-Для таких событий (рост/падение сигнала) используется команда <b><a href="#if">if</a></b>:
+Для таких событий (рост/падение сигнала) используется команда <b><a href="#ifcond">if</a></b>:
 <pre>
   esp32#>if falling 2 exec motor_on
   esp32#>if rising 4 exec motor_off
 </pre>
 
-Введеные условия (if) начинают работать сразу (если не было <a href="#delay">указанно обратное</a>), отслеживая уровень сигнала
+Введеные условия (if) начинают работать сразу (если не было <a href="#every">указанно обратное</a>), отслеживая уровень сигнала
 на сенсорах и включая\выключая мотор в нужное время. Конечно, это очень упрощенная схема. В реальной придется указывать
  <i>максимальную разрешенную частоту</i> срабатывания событий.
 </p>
@@ -174,8 +169,8 @@ GPIO2 — нижний датчик, GPIO4 — верхний. Когда вод
 <pre>
 esp32#>alias motor_off
 % Вход в режим редактирования алиаса. Для выхода — "quit"
-esp32-alias>pin 2 low 4 low
-esp32-alias>echo Setting pins 2 and 4 low
+esp32-alias>pin 20 low 21 low
+esp32-alias>echo Setting pins 20 and 21 low
 esp32-alias>quit
 esp32#>
 </pre>
@@ -233,6 +228,7 @@ Motor spin-up, wait...Done.
 Pumping, wait...
 </pre>
 </p>
+<p>Короткая запись - "<b>/motor_on</b>", это то же самое, что и "exec motor_on". Так же можно выполнить файл с командами: "exec /ffat/script.txt".</p>
 </td></tr>
 </table>
 
@@ -252,8 +248,7 @@ Pumping, wait...
 <pre>
   esp32#>if falling 2 <b>low 4 high 0</b> exec My_Alias
 </pre>
-Эти дополнительные условия проверяются в момент срабатывания основного, и, если условия не совпадают с реальными значениями на пинах, то такое событие отбрасывается,
-а счетчик отброшенных событий увеличивается (см. команду "show if", колонка "Drops")
+Эти дополнительные условия проверяются в момент срабатывания основного, и, если условия не совпадают с реальными значениями на пинах, то такое событие игнорируется.
 </p>
 
 
@@ -301,7 +296,6 @@ Pumping, wait...
 У этого ключевого слова есть один параметр - расстояние, в миллисекундах, между срабатываниями условия. То-есть, указав 
 <b>rate-limit 500</b> мы гарантируем, что наше условие не будет срабатывать чем раз в пол-секунды (500 миллисекунд). События, которые будут приходить чаще, чем установленный лимит будут отбрасываться, а счетчик отброшенных событий - увеличиваться:
 </p>
-<p align=center><img src="i/show_ifs.jpg" alt="show ifs command output" width="70%" height="70%"><br><i>Рис. 2: Вывод команды "show ifs", rate-limit </i></p>
 
 
 <table>
@@ -323,12 +317,12 @@ Pumping, wait...
 
 <p>if <b>low</b>|<b>high</b> <i>PIN1</i> [<b>low</b>|<b>high</b> <i>PINn</i>]* [<b>max-exec</b> <i>NUM</i>] [<b>poll</b> <i>MILLIS</i>] <b>exec</b> <i>ALIAS_NAME</i> </p>
 
-<p>if <b>delete</b> [<b>gpio</b>] <i>NUM</i></p>
-<p>if <b>delete</b> <b>all</b></p>
-<p>if <b>clear</b> [<b>gpio</b>] <i>NUM</i></p>
-<p>if <b>clear</b> <b>all</b></p>
-<p>if <b>enable</b> NUM|<b>all</b></p>
-<p>if <b>disable</b> NUM<b>all</b></p>
+<p><b>if delete|clear <i>ID</i>|<b>all</b>|<b>poll</b>|<b>gpio</b> <i>NUM</i></b><br>
+Удалить условие или обнулить его счетчики: по номеру (ID из "show if"), все сразу, только poll-условия или все условия на пине <i>NUM</i>. "if delete all" удаляет и записи every.</p>
+<p><b>if enable|disable <i>ID</i>|<b>all</b></b><br>
+Включить или временно отключить условие.</p>
+<p><b>if save <i>ID</i>|<b>*</b> <i>FILE</i></b><br>
+Сохранить условия в файл. Загрузить их обратно можно командой "exec <i>FILE</i>".</p>
 
 </td></tr>
 </table>
@@ -356,23 +350,43 @@ Pumping, wait...
 Как быть, если нам не подходит вариант с выполнением первого события сразу же? Можно использьзовать ключевое слово 
 <b>delay</b>:
 <pre>
-  esp32#>every 1 day delay 1 hour exec My_Alias
+  esp32#>every 1 day delay 3600000 exec My_Alias
 </pre>
-В таком варианте команды, первое выполнение произойдет через час, а все последующие - с интервалов в 24 часа.
+Значение <b>delay</b> задается в миллисекундах. В таком варианте команды первое выполнение произойдет через час, а все последующие - с интервалов в 24 часа.
 </p>
 <table>
 <tr><td><b>Команда</b></td><td><b>Описание и примеры</b></td></tr>
 
 <tr><td><p><b>every</b></p></td><td>
 <p>every NUM <b>milliseconds</b>|<b>seconds</b>|<b>minutes</b>|<b>hours</b>|<b>days</b> [<b>max-exec</b> <i>NUM</i>] [<b>delay</b> <i>MILLIS</i>] <b>exec</b> <i>ALIAS_NAME</i> </p>
-<p>every <b>delete</b> NUM|<b>all</b></p>
-<p>every <b>clear</b> NUM|<b>all</b></p>
-<p>every <b>enable</b> NUM|<b>all</b></p>
-<p>every <b>disable</b> NUM<b>all</b></p>
-
-TBD:..
+<p>Пример: каждые 500 мс, но не более двух раз:
+<pre>
+  esp32#>every 500 millis max-exec 2 exec My_Alias
+</pre></p>
+<p><b>every delete|clear <i>ID</i>|<b>all</b></b><br>
+Удалить запись или обнулить ее счетчики.</p>
+<p><b>every enable|disable <i>ID</i>|<b>all</b></b><br>
+Включить или временно отключить запись.</p>
+<p><b>every save <i>ID</i>|<b>*</b> <i>FILE</i></b><br>
+Сохранить записи в файл.</p>
 </td></tr>
 </table>
+
+<h2 id=show_ifs><a href="#top">&#8686;</a>ОТОБРАЖЕНИЕ ИНФОРМАЦИИ ОБ УСЛОВИЯХ IF/EVERY</h2>
+<p>
+Команда "<b>show if</b>" показывает все условия, а "<b>show if</b> <i>ID</i>" - подробности об одном из них:
+<pre>
+esp32#>show if
+%ID#|  Hits | Last | Drops| Condition and action
+%---+-------+------+------+----------------------------------------------------
+%  4|      0|never |     0|if fall 2 hi 0 lo 4 rate 500 exec "a"
+%  5|      1|  0sec|     0|if lo 2 poll 1000 max 5 exec "a"
+%  3|!     2|  2sec|     4|every 500 milli max 2 exec "a"
+%---+-------+------+------+----------------------------------------------------
+</pre>
+<b>ID#</b> - номер условия, <b>Hits</b> - сколько раз оно сработало, <b>Last</b> - как давно, <b>Drops</b> - сколько срабатываний отброшено.
+Восклицательный знак означает, что достигнут предел <b>max-exec</b>.
+</p>
 
 </body>
 </html>

@@ -90,7 +90,7 @@ as shown in the <a href="GPIO.html#examples">Examples section</a> below.
 <p id="displaying"><H2><a href="#top">&#8686;</a>DISPLAYING PIN INFORMATION</h2></p>
 
 <p>
-To display informaton on an arbitrary pin: type "<b>pin</b>" followed by pin number and press &lt;Enter&gt;
+To display information on an arbitrary pin: type "<b>pin</b>" followed by pin number and press &lt;Enter&gt;
 </p><p>
 Example below displays GPIO 0,8,1 and 4 basic information (ESP32 DevKit):
 </p><p><pre>
@@ -130,7 +130,7 @@ esp32#></pre>
 </p>
 <p id="show_pin">
 The related command "<b>show pin</b> <i>NUM</i>" is equivalent to "<b>pin</b> <i>NUM</i>" - both display information about pin number <i>NUM</i>. 
-The only difference is that the "<b>show pin</b>" command accepts multiple arguments (pin numbers), so the example above can also be written as a single command: "<b>show pin 0 8 1 4</b>".
+The only difference is that the "<b>show pin</b>" command accepts multiple arguments (pin numbers), so the example above can also be written as a single command: "<b>show pin 0 8 1 4</b>". Use "<b>show pin strapping</b>" to list strapping pins.
 </p>
 
 <p>
@@ -162,7 +162,7 @@ How many pins are available on your particular ESP32 board? To find out which pi
 <tr>
 <td><p><i>NUMBER</i></p></td><td><p><b>pin </b><i>PIN_NUMBER</i><br />A pin number to work with. The very first argument
           of the "pin" command is a pin number. This <i>pin number</i> keyword can 
-          appear multilpe times in a single "pin" statement. Following is the 
+          appear multiple times in a single "pin" statement. Following is the 
           example, which sets pins 0, 1 and 2 low:<br>
 <pre>
             esp32#>pin 0 low 1 low 2 low
@@ -209,10 +209,10 @@ is first cleared (reset to zero), and then the new mode is applied.
 Example: read GPIO#1 values.
 
   esp32#>pin 1 read
-  % GPIO1 : logic 1
+  % GPIO1 : digital 1
 
   esp32#>pin 1 read
-  % GPIO1 : logic 0
+  % GPIO1 : digital 0
   esp32#>
         </pre>
         The example above shows that pin 1 returns "1", and shortly afterward "0". 
@@ -404,7 +404,7 @@ Looped commands can be interrupted either by pressing a key (for commands runnin
 <p><b>pin</b> <i>PIN_NUMBER</i> ... <b>loop</b> <i>COUNT</i>| <b>infinite</b></p>
 <p>
   Repeats the entire command <code>COUNT</code> times. The <b>"loop COUNT"</b> keyword must appear at the end of the command.  
-  <code>COUNT</code> can also be <b>"infinite"</b>, which sets the loop count to 2^32-1 - effectively infinite in most cases.
+  <code>COUNT</code> can also be <b>"infinite"</b>, which means "repeat until interrupted".
 </p>
 <p><pre>
     esp32#>pin 2 delay 1000 loop inf &   &larr; Background command, loops infinitely
@@ -432,10 +432,11 @@ The "<b>show iomux</b>" command displays the current "pin-to-function" mappings:
 
 <p>
 <ul>
-  <li>The currently selected function is shown in reverse color (marked with "*" for monochrome displays).</li>
-  <li>Pins that are reserved by SoC are marked in red and with an exclamation mark ("<b>!</b>").</li>
-  <li>Pins marked green are input-only (they cannot be used for output).</li>
+  <li>The currently selected function is marked with "✅".</li>
+  <li>Pins that are reserved by SoC are marked with "✖".</li>
+  <li>Input-only pins (they cannot be used for output) are green and marked with "➜".</li>
 </ul>
+Older versions, like the one on the screenshot, use colors, "*" and "!" instead. Use "<b>show iomux</b> <i>FIRST LAST</i>" to display only a range of pins, for example "show iomux 1 3".
 </p>
 
 <p>
@@ -679,9 +680,7 @@ However, adding just a 0-millisecond delay significantly reduces the execution s
 the command "<b>pin 2 low high delay 0 loop infinite &</b>" results in a signal of only about 80 kHz.
 </p>
 <p>
-One more important detail: commands like "<b>pin 2 low high loop inf &</b>" can only be stopped using the "<b><a href="Kill_Suspend_And_Resume.html">kill -9</a></b>" command.  
-This is because such commands do not contain any <b>delays</b>, and delays are the only points where the "<b>kill</b>" command (without "<b>-9</b>") can gracefully interrupt a task.  
-To allow graceful termination, you can either add a 0 ms delay (which, as shown above, greatly reduces performance) or use "<b>kill -9</b>" to forcefully terminate the task.
+A looped command which runs in the background can be stopped with the "<b><a href="Kill_Suspend_And_Resume.html">kill</a></b>" command, even if it does not contain any <b>delays</b>.
 </p>
 
 <p id="examples"><h2><a href="#top">&#8686;</a>EXAMPLES</h2></p>
@@ -746,21 +745,21 @@ It's often easier to learn from examples than from reading endless tables and de
 
 <p>
   NOTE: Although simple signal patterns can be created using "delay", it is typically used for basic tasks like relay control. 
-  For more complex signal sequences, consider using the Pulse Generator. See <code>docs/Pulse_Generator.txt</code> for more information.
+  For more complex signal sequences, consider using the Pulse Generator. See <a href="Pulse_Generator.html">Pulse Generator</a> for more information.
 </p>
 
 <p>
-  NOTE: The "pin" command can be interrupted during long delays (>5 seconds) by pressing any key in your terminal 
+  NOTE: The "pin" command can be interrupted during long delays (>3 seconds) by pressing any key in your terminal 
   or sending any character via the Arduino IDE Serial Monitor. 
   Shorter delays cannot be interrupted-you'll need to wait until they finish.
 </p>
 
-<p><b>Example </b>7. Set pin 2 HIGH, pin 3 LOW, wait 1 second, then invert the pin states:</p>
+<p><b>Example </b>6. Set pin 2 HIGH, pin 3 LOW, wait 1 second, then invert the pin states:</p>
 <p><pre>
   esp32#>pin 2 high 3 low delay 1000 2 low 3 high
 </pre></p>
 
-<p><b>Example </b>8. Blink an LED on GPIO2 with a 500 ms delay, 20 times:</p>
+<p><b>Example </b>7. Blink an LED on GPIO2 with a 500 ms delay, 20 times:</p>
 <p><pre>
   esp32#>pin 2 high delay 500 low delay 500 loop 20
 </pre></p>
@@ -770,7 +769,7 @@ It's often easier to learn from examples than from reading endless tables and de
   pressing any key in your terminal or Arduino IDE Serial Monitor will abort the command.
 </p>
 
-<p><b>Example </b>9. Blink an LED on GPIO2 at 30% brightness:</p>
+<p><b>Example </b>8. Blink an LED on GPIO2 at 30% brightness:</p>
 <p>
   To adjust brightness, use PWM with a frequency of 5 kHz and a 30% duty cycle:
 </p>
@@ -784,7 +783,7 @@ Commands involving "loop" or large "delay" values can run for tens of seconds or
 You can interrupt these at any time by pressing &lt;Enter&gt; in your terminal or Serial Monitor.
 </p>
 
-<p><b>Example </b>10. Send an S.O.S. in Morse code, repeating infinitely:<br>
+<p><b>Example </b>9. Send an S.O.S. in Morse code, repeating infinitely:<br>
 (Morse code for SOS is ...---..., the command is split across two lines for readability.)
 </p>
 <p><pre>
@@ -795,7 +794,7 @@ You can interrupt these at any time by pressing &lt;Enter&gt; in your terminal o
 </pre></p>
 
 <p>
-<b>Example </b>11. Bridge GPIO2 to GPIO4 so that setting GPIO2 to logic 1 also sets GPIO4 to logic 1. GPIO2 drives GPIO4, but not the other way around:
+<b>Example </b>10. Bridge GPIO2 to GPIO4 so that setting GPIO2 to logic 1 also sets GPIO4 to logic 1. GPIO2 drives GPIO4, but not the other way around:
 </p>
 <p><pre>
   esp32#>pin 2 matrix in 208
@@ -807,7 +806,7 @@ Signal number 208 is one of the few <i>user-defined</i> signals not connected to
 making it ideal for GPIO-to-GPIO interconnections.
 </p>
 
-<p><b>Example </b>12. Connect peripheral signal 77 to constant "1", and signal 78 to constant "0":</p>
+<p><b>Example </b>11. Connect peripheral signal 77 to constant "1", and signal 78 to constant "0":</p>
 <p><pre>
   esp32#>pin 0x38 matrix in 77
   esp32#>pin 0x30 matrix in 78
@@ -816,11 +815,12 @@ making it ideal for GPIO-to-GPIO interconnections.
 <p>
 This example uses special virtual pins: 0x30 (constant 0) and 0x38 (constant 1). 
 These can be used as sources in GPIO matrix routing for fixed logic levels.
+On some chips the constant 0 pin has another number, for example 0x3c on ESP32-S3. Type "<b>pin</b>" without arguments to see both numbers.
 </p>
 
 <p align="center"><img src="i/virtual_pins.jpg" alt="show pin 0x30 0x38" width="75%" height="75%"></p>
 
-<p><b>Example </b>13. Monitor the analog signal on pin 36:</p>
+<p><b>Example </b>12. Monitor the analog signal on pin 36:</p>
 <p>
 Use the "aread", "delay", and "loop" keywords to build a simple monitor:
 </p>

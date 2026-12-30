@@ -39,7 +39,7 @@
 As of 2025, there are three filesystems commonly used on ESP32 in IDF and 
 Arduino projects: LittleFS, FAT, and SPIFFS (the latter is being deprecated soon). 
 All three filesystems are supported by ESPShell in its tiny file manager.
-Also, <a href="http://github/vvb333007/tarfs">TarFS</a>, a read-only filesystem is supported
+Also, <a href="https://github.com/vvb333007/tarfs">TarFS</a>, a read-only filesystem is supported
 </p><p>
 There is a sample "partitions.csv" file that defines all three filesystems for 
 testing purposes. This file, when placed in the sketch directory, will be used 
@@ -65,7 +65,7 @@ files and directories that may be used by the sketch. Examples include configura
 files, images from the camera, web server pages, logs, and so on.
 </p><p>
 ESPShell allows for copy and move operations across different filesystems. For example, 
-a file can be copied or moved from FAT to LittleFS.
+a file can be copied from FAT to LittleFS.
 </p><p>
 The shell supports SD memory cards over the SPI bus.
 </p><p>
@@ -80,7 +80,7 @@ To enter the file manager mode, type "<b>files</b>" and press &lt;Enter&gt;:
 </p><p><pre>
   esp32#>files
   % Entering filesystem configuration mode. Ctrl+Z or "exit" to return
-  % Main commands are still avaiable (but not visible in "?" command list)
+  % Main commands are still available (but not visible in "?" command list)
   esp32#(/)>
 </pre>
 </p><p>
@@ -117,7 +117,6 @@ mode by pressing Ctrl+Z or typing "exit" and pressing &lt;Enter&gt;):
   % "mount"      : Mount partition/Show partition table
   % "unmount"    : Unmount partition
   % "ls"         : List directory
-  % "pwd"        : Working directory
   % "cd"         : Change directory
   % "rm"         : Delete files
   % "mv"         : Move/Rename files
@@ -202,14 +201,14 @@ Example: Mount the filesystem on the "wwwroot" partition under the mount point "
 <p><h3 id=sd><a href="#top">&#8686;</a>MOUNTING AN SD CARD</h3></p>
 
 <p>
-"mount spi1|spi2|spi3|hspi|fspi|vspi MOSI MISO CLK CS [FREQ_KHZ] [/PATH]"
+"mount spi1|spi2|spi3|hspi|fspi|vspi MISO MOSI CLK CS [FREQ_KHZ] [/PATH]"
 </p><p>
 An SD card on an SPI bus can be mounted using the command above. The first argument specifies 
 the SPI interface to use. The safest choice, which will work with all ESP32 models, is "hspi". 
 Both the Arduino SPI interface naming convention and ESP-IDF (spi1, spi2, etc.) naming 
 conventions are supported.
 </p><p>
-MOSI, MISO, CLK, and CS are the SPI bus pins (these are arbitrary GPIO pins where your SD 
+MISO, MOSI, CLK, and CS are the SPI bus pins (these are arbitrary GPIO pins where your SD 
 card is connected).
 </p><p>
 FREQ_KHZ is an optional parameter specifying the SPI bus frequency. By default, SD cards 
@@ -273,7 +272,7 @@ directory is used:
   esp32#(/wwwroot/)>
 </pre>
 Displayed information: file/directory last modification time, file size in bytes, entry 
-type (directories marked as DIR, files have no makrkings) and file/directory name.
+type (directories marked as DIR, files have no markings) and file/directory name.
 </p><p>
 Displayed information includes:
 </p><p>
@@ -609,16 +608,17 @@ Use -b to interpret file contents as binary and display a hex dump:
   esp32#(/wwwroot/)>cat -b index.html
          0  1  2  3   4  5  6  7   8  9  A  B   C  D  E  F  |0123456789ABCDEF
   ----------------------------------------------------------+----------------
-  0000: 3c 68 74 6d  6c 3e 0a 3c  68 65 61 64  3e 3c 2f 68  |<html>.<head></h
-  0010: 65 61 64 3e  0a 3c 62 6f  64 79 3e 0a  48 65 79 21  |ead>.<body>.Hey!
+  0000: 3c 68 74 6d  6c 3e 0a 3c  68 65 61 64  3e 3c 2f 68  |&lt;html&gt;.&lt;head&gt;&lt;/h
+  0010: 65 61 64 3e  0a 3c 62 6f  64 79 3e 0a  48 65 79 21  |ead&gt;.&lt;body&gt;.Hey!
   0020: 20 54 68 69  73 20 6c 69  6e 65 20 77  61 73 20 69  | This line was i
   0030: 6e 73 65 72  74 65 64 21  0a 41 6e 64  20 74 68 69  |nserted!.And thi
   0040: 73 20 6c 69  6e 65 20 61  6c 73 6f 21  0a 48 65 6c  |s line also!.Hel
-  0050: 6c 6f 20 57  6f 72 6c 64  21 0a 0a 0a  3c 2f 62 6f  |lo World!...</bo
-  0060: 64 79 3e 0a  3c 2f 68 74  6d 6c 3e 0a  0a           |dy>.</html>..
+  0050: 6c 6f 20 57  6f 72 6c 64  21 0a 0a 0a  3c 2f 62 6f  |lo World!...&lt;/bo
+  0060: 64 79 3e 0a  3c 2f 68 74  6d 6c 3e 0a  0a           |dy&gt;.&lt;/html&gt;..
   % EOF (109 bytes)
   esp32#(/wwwroot/)>
 </pre>
+<p>With -b, LINE_NUM and COUNT are the offset and the number of <b>bytes</b>, not lines. For example, "cat -b index.html 0x10 32" displays 32 bytes starting from offset 0x10.</p>
 
 
 TRANSMIT FILE OVER UART
@@ -640,8 +640,18 @@ over LTE. The transfer is handled by the module itself, reducing CPU load on the
 
 <p><h3 id=mv><a href="#top">&#8686;</a>MOVE / RENAME FILES AND DIRECTORIES: "mv"</h3></p>
 <p>
-TBD. The "<b>mv</b>" command is similar to its Linux counterpart, but with some differences:
-the command cannot move the *contents* of a directory. For example, if you run (while being in the /ffat/5 directory)
+"<b>mv</b> <i>SOURCE DESTINATION</i>" moves or renames a file or a directory. If <i>DESTINATION</i> is an existing directory, a file is moved into it:
+</p>
+<pre>
+  esp32#(/ffat/)>mv a/1.txt a/x.txt      &larr; rename a file
+  esp32#(/ffat/)>mv a/x.txt b            &larr; move the file to directory "b"
+  esp32#(/ffat/)>mv a e                  &larr; rename a directory
+</pre>
+<p>
+Files can only be moved within the same filesystem. To move a file to another one use "cp" and then "rm".
+</p>
+<p>
+There is a difference from Linux: the command cannot move the <i>contents</i> of a directory. For example, if you run (while being in the /ffat/5 directory)
 something like:
 "mv . ../6", then instead of moving the files from the directory, the entire /ffat/5 directory will be moved.
 </p>
@@ -659,8 +669,17 @@ As a temporary workaround, you can use "cp" and "rm" — these commands interpre
 
 <p><h3 id=cp><a href="#top">&#8686;</a>COPY FILES AND DIRECTORIES: "cp"</h3></p>
 <p>
-TBD. The "<b>cp</b>" command is similar to its Linux counterpart, but with some differences:
-since ESPShell does not support wildcards (i.e. names like "*.txt" or "backup.?bk"),
+"<b>cp</b> <i>SOURCE DESTINATION</i>" copies a file or a directory, including subdirectories. <i>SOURCE</i> and <i>DESTINATION</i> can be on different filesystems.
+Missing directories are created automatically:
+</p>
+<pre>
+  esp32#(/ffat/)>cp a/1.txt b            &larr; copy the file to directory "b"
+  esp32#(/ffat/)>cp a/1.txt b/new.txt    &larr; the same, but with a new name
+  esp32#(/ffat/)>cp a c                  &larr; copy a directory
+  esp32#(/ffat/)>cp a/1.txt /logs/1.txt  &larr; copy to another filesystem
+</pre>
+<p>
+Since ESPShell does not support wildcards (i.e. names like "*.txt" or "backup.?bk"),
 copying the contents of a directory is done as follows:
 <pre>
   esp32#(/wwwroot/)>cp . ../dir

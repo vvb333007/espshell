@@ -95,7 +95,7 @@ To clear all configured alarms, use "<b>nap alarm disable-all</b>":
 </pre>
 If you are only changing a timer value, clearing alarms is unnecessary.  
 But if you switch the wake-up source from timer to something else (e.g. to UART0),  
-you must run nap alarm disable-all before defining the new source via nap alarm uart0.
+you must run nap alarm disable-all before defining the new source via nap alarm uart 0.
 </p>
 <p>
 <b>IMPORTANT NOTE:</b> on ESP32-S3 chips (with USB-CDC support), the chip cannot properly wake up from light sleep: after waking up, USB-CDC stops functioning.
@@ -198,7 +198,7 @@ Displays all currently active wake-up sources:
 <pre>
   esp32#>show nap
   % Enabled wakeup source: TIMER, duration: 3888000 sec   &larr; regular 45-day timer
-  % Enabled wakeup source: EXT0 (single GPIO)             &larr; GPIO pin
+  % Enabled wakeup source: EXT1 (multiple GPIOs)          &larr; GPIO pin
   % Enabled wakeup source: UART RX                        &larr; UART activity
   esp32#>
 </pre>

@@ -27,8 +27,6 @@
     }
 }
 </script>
-
-</script>
 </head>
 
 <body>
@@ -71,23 +69,26 @@ and if a particular argument is omitted, the corresponding value is left unchang
 "time set 2026" will change only the year, leaving the time, day, and month untouched.
 </p>
 <p>
-Example: set time and date to "28 September 2026 14:21:37"
+Example: set time and date to "28 september 2026 14:21:37"
 <pre>
-  esp32#>time set 28 September 2026 14:21:37
+  esp32#>time set 28 september 2026 14:21:37
 
   % New system time/date has been set. (user input)
   esp32#>
 </pre>
 To set the time zone, use the "<b>time zone</b> <i>TIMEZONE</i>" command, where
-<i>TIMEZONE</i> is the offset relative to UTC. For example, you can enter time zone 7, which means
-UTC-7:00. Negative offsets can also be specified by adding a minus sign: "time zone -1:30" will set the time zone to "UTC+01:30".
+<i>TIMEZONE</i> is the offset relative to UTC. For example, "time zone 7" means 7 hours east of Greenwich (UTC+7), and "time zone 5 hours 30 min" means UTC+5:30.
+Add a minus sign for time zones west of Greenwich: "time zone -1 hour 30 min" means UTC-1:30.
+</p>
+<p>
+<b>NOTE:</b> UTC+7 is displayed as "UTC-07:00". This is not an error: the sign is inverted in the TZ variable format (POSIX).
 </p>
 <p>
 ESPShell stores the time zone value in <a href="NVS.html">NVS</a>, so it is preserved across power cycles and reboots.
 This is important, for example, if SNTP synchronization is configured.
 </p>
 
-<p><h2 id=get><a href="#top">&#8686;</a>Viewing current time and date</h2></p>
+<p><h2 id=show><a href="#top">&#8686;</a>Viewing current time and date</h2></p>
 <p>
 Here is how it looks (time is not configured):
 <pre>
@@ -111,39 +112,38 @@ The configuration process is described in more detail in <a href="WiFi.html">thi
 <p>
 
 <p><h2 id=ref><a href="#top">&#8686;</a>Command reference and examples</h2></p>
-TBD
-<!-- table>
+<table>
   <tr><th>Command</th><th>Description and examples</th></tr>
-
   <tr>
     <td><b>time set</b></td>
-    <td><b>time set <i>TIMESPEC</i></b><br>
-         <p>
-          <pre>
-          </pre>
-        </p>
-    </td>
+    <td><p><b>time set</b> [<i>YEAR</i>|<i>MONTH</i>|<i>DAY</i>|<i>TIME</i>|<b>am</b>|<b>pm</b>]*</p>
+<p>Set time and date. The order of the arguments does not matter, omitted values are left unchanged.
+Month names must be in lower case and can be abbreviated.</p>
+<pre>
+  esp32#>time set 28 sep 2026 14:21:37
+  esp32#>time set 2027
+  esp32#>time set 3:05 pm
+</pre>
+</td>
   </tr>
-
   <tr>
     <td><b>time zone</b></td>
-    <td><b>time zone <i>OFFSET</i></b><br>
-         <p>
-          <pre>
-          </pre>
-        </p>
-    </td>
+    <td><p><b>time zone</b> <i>OFFSET</i>|<b>none</b></p>
+<p>Set the time zone (12 hours max). A number without units means hours. Use <b>none</b> to remove the offset.</p>
+<pre>
+  esp32#>time zone 7
+  esp32#>time zone 5 hours 30 min
+  esp32#>time zone -1 hour 30 min
+  esp32#>time zone none
+</pre>
+</td>
   </tr>
-
   <tr>
     <td><b>show time</b></td>
-    <td><b>show time</b><br>
-         <p>
-          <pre>
-          </pre>
-        </p>
-    </td>
+    <td><p><b>show time</b></p>
+<p>Display time, date, time zone and the time source (RTC, user input or NTP).</p>
+</td>
   </tr>
-</table -->
+</table>
 </body>
 </html>

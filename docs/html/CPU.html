@@ -150,6 +150,7 @@ Displays memory contents starting at the specified address. The address must be 
 
       <p>
 In its simplest form, this command requires only a single argument: an address. The result is a dump of 256 bytes starting at that location.
+A single dump is limited to 4 KB. Use "<b>var s_dump_lim</b> <i>NUM</i>" to change the limit (in kilobytes).
 
 Note that the ESP32 memory architecture is fairly complex. Some regions are accessible only through the instruction bus, some are accessible only from CPU core #0 (ESPShell normally runs on core #0), some can only be accessed as 32-bit words, and so on.
 

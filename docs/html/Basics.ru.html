@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+  <meta charset="UTF-8">
   <title>ESPShell : Введение в ESPShell : основные концепции и список комманд</title>
   <link rel="stylesheet" href="espshell.css">
 </head>
@@ -62,8 +63,8 @@
  Пользователь взаимодействует с ESPShell либо через Serial Monitor в Arduino IDE, либо через любое другое 
  коммуникационное ПО, такое как PuTTY, TeraTerm, утилита "cu" в Linux и многие другие. Разработчик этой 
  библиотеки использует TeraTerm в Windows 10. Настройки по умолчанию как для Serial Monitor в Arduino IDE, 
- так и для TeraTerm показаны на скриншотах: <a href="TeraTerm_Default_Settings.jpg">для TeraTerm</a> 
- и для <a href="Arduino_IDE_Serial_Monitor_Default_Settings.jpg">Serial Monitor в Arduino IDE</a>. ESPShell 
+ так и для TeraTerm показаны на скриншотах: <a href="i/TeraTerm_Default_Settings.jpg">для TeraTerm</a> 
+ и для <a href="i/Arduino_IDE_Serial_Monitor_Default_Settings.jpg">Serial Monitor в Arduino IDE</a>. ESPShell 
  отображает ввод пользователя, поэтому "локальный эхо-режим" должен быть отключён (см. скриншоты выше).
 </p>
 <p>
@@ -442,7 +443,7 @@ ESPShell старается быть информативным и имеет в
 
 <p>
 Оператор <b>&amp;</b> также позволяет указать
-<i><a href="Kill_Suspend_And_Resume.html#prio">ядро процессора (CPU core)</a></i>,
+<i><a href="Kill_Suspend_And_Resume.ru.html#prio">ядро процессора (CPU core)</a></i>,
 на котором будет выполняться фоновая задача.
 
 Синтаксис: <b>&amp;&lt;приоритет&gt;.&lt;ядро&gt;</b>. Например,
@@ -504,7 +505,7 @@ ESPShell старается быть информативным и имеет в
       esp32#>uart 0
       % You are about to configure the Serial espshell is running on. Be careful
       % Entering UART configuration mode. Ctrl+Z or "exit" to return
-      % Hint: Main commands are still avaiable (but not visible in "?" command list)
+      % Hint: Main commands are still available (but not visible in "?" command list)
 
       <b>&rarr;Список всех доступных команд:</b>
 
@@ -534,7 +535,7 @@ ESPShell старается быть информативным и имеет в
 Чтобы выйти из командной директории, используется команда "<b>exit</b>".
 Примечание: Ctrl+Z является горячей клавишей для команды "exit".
 </p><p>
-Другие командные директории, доступные в ESPShell: <a href="UART.ru.html">uart</a>, <a href="I2C.ru.html">i<sup>2</sup>c</a>, <a href="Filesystems.ru.html">files</a>, <a href="Pulse_Generator.ru.html">sequence</a> и <a href="Camera.ru.html">настройки камеры</a>.
+Другие командные директории, доступные в ESPShell: <a href="UART.ru.html">uart</a>, <a href="I2C.ru.html">i<sup>2</sup>c</a>, <a href="Filesystems.ru.html">files</a>, <a href="Pulse_Generator.ru.html">sequence</a> и настройки камеры.
 </p><p>
 
 
@@ -648,10 +649,12 @@ ESPShell старается быть информативным и имеет в
 <li><b><a href="Pulse_Generator.ru.html#show">show sequence</a></b></li>
 <li><b><a href="Filesystems.ru.html#show">show mount</a></b></li>
 <li><b><a href="CPU.ru.html#meminfo">show memory</a></b></li>
-<li><b><a href="Camera.ru.html#show">show camera</a></b></li>
+<li><b>show camera</b></li>
 <li><b><a href="WiFi.ru.html#show">show wifi</a></b></li>
 <li><b><a href="Sleep.ru.html#show">show nap</a></b></li>
 <li><b><a href="Time.ru.html#show">show time</a></b></li>
+<li><b><a href="Aliases_And_Events.ru.html#cee">show alias</a></b></li>
+<li><b><a href="Aliases_And_Events.ru.html#show_ifs">show if</a></b></li>
 <li><b><a href="Kill_Suspend_And_Resume.ru.html#show">show tasks</a></b></li>
 </ul>
 </p>

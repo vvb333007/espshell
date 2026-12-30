@@ -22,7 +22,6 @@
     <li><a href="#ap">Access Point (AP)</a></li>
     <li><a href="#show_clients">Displaying client information</a></li>
     <li><a href="#storage">Saving settings</a></li>
-    <li><a href="#memory_footprint">Resource requirements (memory)</a></li>
  </ul>
 </p>
 
@@ -31,7 +30,7 @@
 Most Espressif chips include a built-in WiFi module. This module was developed by third-party specialists,
 so a significant part of the WiFi driver source code is unavailable. Instead of source code,
 only compiled libraries and header files are provided.  
-During WiFi initialization, microcode is loaded into an internal FPGA that implements all wireless interface functionality.
+During WiFi initialization, microcode is loaded into the wireless module.
 </p>
 
 <p>
@@ -253,17 +252,7 @@ If omitted, /32 is assumed, but ESPShell auto-corrects it to /24 for typical WiF
 </p>
 
 <p>
-If no gateway is provided, ESPShell assumes <b>A.B.C.1</b>.
-</p>
-
-<p>
-Both examples below are equivalent:
-<pre>
-  esp32-sta><b>ip address 192.168.0.2/24 gw 192.168.0.1</b>
-</pre>
-<pre>
-  esp32-sta><b>ip address 192.168.0.2</b>
-</pre>
+If no gateway is provided, the interface address itself is used as a gateway, so there will be no Internet access. Always specify <b>gw</b>.
 </p>
 
 <p>
@@ -274,7 +263,7 @@ Example: DHCP + static DNS:
 </td></tr>
 
 <tr><td><p>up</p></td><td>
-<p><b>up</b> [<i>NETWORK_NAME_OR_MAC</i> [<i>PASSWORD</i> [<b>auto-reconnect</b>]]]</p>
+<p><b>up</b> [<i>NETWORK_NAME_OR_MAC</i> [<i>PASSWORD</i> [<b>auto-connect</b>]]]</p>
 <p>
 Enables the interface (connects to AP).
 </p>
@@ -283,9 +272,9 @@ Enables the interface (connects to AP).
 Examples:
 <pre>
   esp32-sta><b>up McDonalds_FREE</b>
-  esp32-sta><b>up McDonalds_FREE "" auto-reconnect</b>
+  esp32-sta><b>up McDonalds_FREE "" auto-connect</b>
   esp32-sta><b>up McDonalds myPaSsword</b>
-  esp32-sta><b>up McDonalds myPaSsword auto-reconnect</b>
+  esp32-sta><b>up McDonalds myPaSsword auto-connect</b>
 </pre>
 </p>
 </td></tr>
@@ -383,7 +372,7 @@ Is it possible to create a router if both interfaces (STA and AP) are active?
 Yes, it is. All you need is to enable NAT on the AP interface:
 
 <pre>
-  esp32-ap><b>nat enable</b>
+  esp32-ap><b>natp enable</b>
 </pre>
 
 Now, if the STA interface is connected to the Internet, then clients connected to our access point (on the AP interface) will also have Internet access.
@@ -400,7 +389,7 @@ The AP should be open (no password), with the network name "FreeWiFi".
 
 esp32#>wifi ap
 esp32-ap>up "FreeWiFi"
-esp32-ap>nat enable
+esp32-ap>natp enable
 esp32-ap>exit </pre>
 
 </p>
@@ -503,9 +492,9 @@ In Espressif’s implementation each network interface has its own hostname.
 
 <tr><td><p>dhcp</p></td><td>
 <p><b>dhcp</b> <b>enable | disable</b></p>
-<p><b>dhcp</b> <b>A.B.C.D [COUNT]</b></p>
+<p><b>dhcp</b> <b>A.B.C.D [COUNT [LEASE]]</b></p>
 <p>
-Enables/disables the DHCP server, sets the address pool for clients. Default settings:
+Enables/disables the DHCP server, sets the address pool for clients and the lease time in seconds. Default settings:
 <pre>
   esp32-ap>dhcp 192.168.4.2 15    ← assign addresses 192.168.4.2 ... 192.168.4.17
   esp32-ap>dhcp enable            ← enable the DHCP server
@@ -513,14 +502,23 @@ Enables/disables the DHCP server, sets the address pool for clients. Default set
 </p>
 </td></tr>
 
-<tr><td><p>nat</p></td><td>
-<p><b>nat</b> <b>enable | disable</b></p>
+<tr><td><p>natp</p></td><td>
+<p><b>natp</b> <b>enable | disable</b></p>
+<p><b>natp</b> <b>add</b> <b>tcp</b>|<b>udp</b> <i>EXT_PORT IP LOCAL_PORT</i></p>
+<p><b>natp</b> <b>delete</b> <b>tcp</b>|<b>udp</b> <i>EXT_PORT</i></p>
 <p>
 Enables/disables NAT. Default:
 <pre>
-  esp32-ap>nat disable
+  esp32-ap>natp disable
 </pre>
 With NAT enabled, the AP running, and the STA interface having an active connection, the ESP32 becomes a small router capable of delivering around 14 Mbit/s while working as a WiFi extender.
+</p>
+<p>
+Use "<b>natp add</b>" to make a client accessible from the outside. Example: forward port 80 of the STA interface to 192.168.4.5:8080
+<pre>
+  esp32-ap>natp add tcp 80 192.168.4.5 8080
+  esp32-ap>natp delete tcp 80
+</pre>
 </p>
 </td></tr>
 
@@ -566,7 +564,6 @@ ESPShell will store settings in flash and read them back, but to apply them, you
 </pre>
 </p>
 
-<p><h2 id=memory_footprint><a href="#top">&#8686;</a>Memory requirements</h2></p>
 </body>
 
 

@@ -45,6 +45,7 @@ esp32#><b>show ta</b>
 % Total: 9 tasks
 esp32#>
 </pre>
+Newer versions also print two more columns: Stack/(HighWM) - the stack address and the smallest amount of free stack so far, and Core - the CPU core.
 
       </p>
     </td>
@@ -56,7 +57,7 @@ esp32#>
 <p id="process"><h2><a href="#top">&#8686;</a>PROCESS CONTROL</h2></p>
 
 <p>
-Process control is implemented through three commands: <b>suspend</b>, <b>resume</b>, <b>kill</b> and <b>priority</b>. By "processes," 
+Process control is implemented through four commands: <b>suspend</b>, <b>resume</b>, <b>kill</b> and <b>priority</b>. By "processes," 
 we mean FreeRTOS tasks. For example, the main Arduino <i>loop()</i> runs as a dedicated FreeRTOS task named "loop" -
 so "<i>loop()</i>" is a process.
 </p>
@@ -194,9 +195,8 @@ the task are not freed. Force-killing a task holding a mutex may result in syste
 </p>
 
 <p>
-All ESPShell-created tasks should normally be terminated this way -without using any additional parameters. 
-However, there are examples of ESPShell commands that can only be terminated using <code>kill -9</code>. 
-These special cases are described <a href="GPIO.html">in the documentation</a> for the "pin" command.
+All ESPShell-created tasks should normally be terminated this way -without using any additional parameters.
+Use <code>kill -9</code> only if the task does not respond.
 </p>
 
 <p>
@@ -218,7 +218,7 @@ Linux counterpart, ESPShell does not release any memory or resources allocated b
 </p><p>
 System-level inter-core communication tasks — <b>ipc0</b> and <b>ipc1</b> — run with the highest priority. Bluetooth and Wi-Fi components operate with high priority, while so-called idle tasks — <b>IDLE0</b> and <b>IDLE1</b> — have the lowest.
 </p><p>
-By default, ESPShell starts with priority 0, which corresponds to the priority of system idle tasks. All auxiliary tasks created by the shell are also launched with the same priority. Tasks started by the shell (e.g., background commands) inherit this priority.
+By default, ESPShell runs with a priority slightly higher than the priority of the <b>loop()</b> task. All auxiliary tasks created by the shell are also launched with the same priority. Tasks started by the shell (e.g., background commands) inherit this priority.
 </p><p>
 The priority can be changed using the "<b>priority</b> NUM [<i>TASK_ID | TASK_NAME</i>]" command. If the second parameter (task ID) is omitted, the new priority is applied to the shell itself. If provided, the specified task’s priority will be updated instead.
 </p>

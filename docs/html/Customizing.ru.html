@@ -17,7 +17,7 @@ ESPShell можно настроить (до компиляции), измени
 #ifndef espshell_h
 #define espshell_h
 
-#define ESPSHELL_VERSION "0.99.8"            // Версия библиотеки. Можно менять на что угодно.
+#define ESPSHELL_VERSION "0.99.17"            // Версия библиотеки. Можно менять на что угодно.
 
 // -- Настройки ESPShell  --
 //
@@ -35,7 +35,7 @@ ESPShell можно настроить (до компиляции), измени
 #define WITH_SPIFFS 1            // support SPIF filesystem
 #define WITH_LITTLEFS 1          //   --    LittleFS
 #define WITH_FAT 1               //   --    FAT
-#define WITH_SD 1                // Support FAT filesystem on SD/TF card over SPI
+#define WITH_SD 0                // Support FAT filesystem on SD/TF card over SPI
 
 #define MOUNTPOINTS_NUM 5        // Max number of simultaneously mounted filesystems (must be >0)
 #define STARTUP_ECHO 1           // echo mode at espshell startup (-1=blackhole, 0=no echo or 1=echo)
@@ -59,7 +59,7 @@ ESPShell можно настроить (до компиляции), измени
 <tr><th>Параметр</th><th>H<sub>uman</sub></th><th>M<sub>achine</sub></th><th>Описание</th></tr>
 
 <tr><td><p><b>AUTOSTART</b></p></td><td><p><b>1</b></td><td><p><b>1</b></p></td><td><p>Установите 0 для ручного запуска оболочки (вызовом <b>espshell_start()</b>). </p></td></tr>
-<tr><td><p><b>STACKSIZE</b></p></td><td><p><b>5000</b></td><td><p><b>4000</b></p></td><td><p>Размер стека задачи оболочки в байтах</p></td></tr>
+<tr><td><p><b>STACKSIZE</b></p></td><td><p><b>5120</b></td><td><p><b>4000</b></p></td><td><p>Размер стека задачи оболочки в байтах</p></td></tr>
 <tr><td><p><b>WITH_HELP</b></p></td><td><p><b>1</b></td><td><p><b>0</b></p></td><td><p>Установите 0, чтобы сэкономить место в программе за счёт исключения подсистемы справки. Это отключает не только страницы, доступные через "?", но и фрагменты кода, выводящие советы в процессе работы</p></td></tr>
 <tr><td><p><b>WITH_HISTORY</b></p></td><td><p><b>1</b></td><td><p><b>0</b></p></td><td><p>Установите 0 для отключения истории команд. История может быть отключена, если вы используете ESPShell исключительно через Arduino Serial Monitor — у него есть собственная память истории, доступная по клавишам &uarr; и &darr;</p></td></tr>
 <tr><td><p><b>HIST_SIZE</b></p></td><td><p><b>20</b></td><td><p><b>1</b></p></td><td><p>Размер буфера истории (количество запоминаемых команд)</p></td></tr>
@@ -77,7 +77,11 @@ ESPShell можно настроить (до компиляции), измени
 <tr><td><p><b>WITH_SPIFFS</b></p></td><td><p><b>1</b></td><td><p><b>1</b></p></td><td><p>Включить поддержку файловой системы SPIFFS?</p></td></tr>
 <tr><td><p><b>WITH_LITTLEFS</b></p></td><td><p><b>1</b></td><td><p><b>1</b></p></td><td><p>Включить поддержку файловой системы LittleFS</p></td></tr>
 <tr><td><p><b>WITH_FAT</b></p></td><td><p><b>1</b></td><td><p><b>1</b></p></td><td><p>Включить поддержку FAT (должно быть включено, если вы хотите использовать WITH_SD ниже)</p></td></tr>
-<tr><td><p><b>WITH_SD</b></p></td><td><p><b>1</b></td><td><p><b>1</b></p></td><td><p>Поддержка файловой системы FAT на SD/TF-картах через SPI</p></td></tr>
+<tr><td><p><b>WITH_SD</b></p></td><td><p><b>0</b></td><td><p><b>0</b></p></td><td><p>Поддержка файловой системы FAT на SD/TF-картах через SPI</p></td></tr>
+<tr><td><p><b>WITH_TARFS</b></p></td><td><p><b>0</b></p></td><td><p><b>0</b></p></td><td><p>Поддержка <a href="https://github.com/vvb333007/tarfs">TarFS</a>, файловой системы только для чтения.</p></td></tr>
+<tr><td><p><b>WITH_SPI</b></p></td><td><p><b>0</b></p></td><td><p><b>0</b></p></td><td><p>Поддержка команд SPI.</p></td></tr>
+<tr><td><p><b>WITH_LANG</b></p></td><td><p><b>0</b></p></td><td><p><b>0</b></p></td><td><p>Установите 1 для экспериментального русского интерфейса.</p></td></tr>
+<tr><td><p><b>WITH_SPEED</b></p></td><td><p><b>0</b></p></td><td><p><b>0</b></p></td><td><p>Установите 1, чтобы оптимизировать код по скорости (-O2), а не по размеру (-Os).</p></td></tr>
 <tr><td><p><b>DIR_RECURSION_DEPTH</b></p></td><td><p><b>127</b></td><td><p><b>127</b></p></td><td><p>Максимальная глубина вложенности директорий. Уменьшите значение, если возникают сбои при работе с файловыми системами</p></td></tr>
 <tr><td><p><b>SEQUENCES_NUM</b></p></td><td><p><b>10</b></td><td><p><b>10</b></p></td><td><p>Максимальное число <a href="Pulse_Generator.ru.html">последовательностей</a>, доступных для команды "sequence". Уменьшите (до минимума 1), чтобы сэкономить DRAM</p></td></tr>
 <tr><td><p><b>STARTUP_PORT</b></p></td><td><p><b>0 (или 99)</b></td><td><p><b>0 (или 99)</b></p></td><td><p>Номер UART (0..2 или 99 для USB-CDC), на котором запускается оболочка. По умолчанию ESPShell запускается на UART0 или USB-CDC</p></td></tr>

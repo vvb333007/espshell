@@ -15,6 +15,7 @@
     <li><a href="#send">Sending pulse sequences</a></li>
     <li><a href="#bits">Bit strings</a></li>
     <li><a href="#mod">Modulation & End-Of-Transmission</a></li>
+    <li><a href="#other">Other commands</a></li>
     <li><a href="#show">Displaying information</a></li>
     <li><a href="#examples">Examples</a></li>
   </ul>
@@ -33,7 +34,7 @@ It can be used as a general-purpose signal generator or for IR remote signal gen
 <p><h2 id=basic><a href="#top">&#8686;</a> BASIC CONCEPT: "TICK", "LEVEL", AND "PULSE"</h2></p>
 
 <p>
-Pulse pattern generation is controlled using the "<b>sequence</b> <i>SEQ_ID</i>" and "<b>pin</b> <i>PIN</i> <b>seq</b> <i>SEQ_ID</i>" commands. The former defines <i>a sequence of pulses</i> to generate, while the latter transmits it. The sequence number (<i>SEQ_ID</i>) must be in the range 0-9, allowing up to 10 different sequences to be created. If more are needed, one can <a href="Customizing.html">modify the SEQUENCE_NUM macro</a> in <b>espshell.h</b>.
+Pulse pattern generation is controlled using the "<b>sequence</b> <i>SEQ_ID</i>" and "<b>pin</b> <i>PIN</i> <b>seq</b> <i>SEQ_ID</i>" commands. The former defines <i>a sequence of pulses</i> to generate, while the latter transmits it. The sequence number (<i>SEQ_ID</i>) must be in the range 0-9, allowing up to 10 different sequences to be created. If more are needed, one can <a href="Customizing.html">modify the SEQUENCES_NUM macro</a> in <b>espshell.h</b>.
 </p>
 
 <p>
@@ -194,7 +195,59 @@ The ESP32 RMT peripheral is designed for IR protocol encoding, where 1 and 0 are
 
 <p><h2 id=mod><a href="#top">&#8686;</a> MODULATION AND END-OF-TRANSMISSION</h2></p>
 <p>
-TBD
+The "<b>modulation</b> <i>FREQ</i> [<i>DUTY</i> [<b>high</b>|<b>low</b>]]" command enables a carrier. <i>FREQ</i> is in Hz (up to 40 MHz),
+<i>DUTY</i> is a number from 0 to 1 (0.33 by default). The last argument selects which level is modulated, <b>high</b> is the default.
+Use "<b>modulation off</b>" to disable modulation.
+</p>
+<p>
+The "<b>eot</b> <b>high</b>|<b>low</b>" command (End Of Transmission) selects the pin level after the sequence has been sent. Default is <b>low</b>.
+</p>
+<p>
+IR protocols usually have a start pulse and a stop pulse. Use "<b>head</b>" and "<b>tail</b>" to define them:
+"<b>head</b>" is a pulse (two levels) sent before the bits, "<b>tail</b>" is a single level sent after them. Both must be set.
+They work only if "<b>one</b>" and "<b>zero</b>" are pulses, not levels.
+</p>
+<p>
+Example: NEC-like IR remote signal, 38 kHz carrier:
+</p>
+<pre>
+  esp32#>sequence 0
+  esp32-seq0>one 1/560 0/1690
+  esp32-seq0>zero 1/560 0/560
+  esp32-seq0>head 1/9000 0/4500
+  esp32-seq0>tail 1/560
+  esp32-seq0>bits 1010
+  esp32-seq0>modulation 38000 0.33 high
+  esp32-seq0>eot low
+  esp32-seq0>exit
+  esp32#>pin 2 seq 0
+</pre>
+
+<p><h2 id=other><a href="#top">&#8686;</a> OTHER COMMANDS</h2></p>
+
+<table>
+  <tr><th>Command</th><th>Description</th></tr>
+  <tr><td><b>bytes <i>TEXT</i></b></td><td><p>The same as "bits", but accepts text or hex bytes. Requires "one" and "zero".</p></td></tr>
+  <tr><td><b>loop [<i>NUM</i>|<b>off</b>]</b></td><td><p>Repeat the sequence <i>NUM</i> times in hardware, without gaps. No arguments: repeat infinitely. Use "loop off" to disable. "loop <i>NUM</i>" requires Arduino Core 3.3.2 or newer.</p></td></tr>
+  <tr><td><b>capture <i>PIN</i> [<i>SYMBOLS</i> [<i>TIMEOUT_MS</i>]]</b></td><td><p>Record a signal from the pin into this sequence. By default up to 32 symbols (1 symbol is 2 levels) within 2 seconds. The result can be viewed with "show" and sent with "pin <i>PIN</i> seq <i>NUM</i>".</p></td></tr>
+  <tr><td><b>filter <i>NANOSECONDS</i>|<b>disable</b></b></td><td><p>Ignore pulses shorter than <i>NANOSECONDS</i> when capturing.</p></td></tr>
+  <tr><td><b>save <i>FILE</i></b></td><td><p>Save the sequence to a file. Use "exec <i>FILE</i>" to load it back.</p></td></tr>
+</table>
+
+<p>
+Example: record an IR remote signal from pin 4 and save it to a file:
+</p>
+<pre>
+  esp32#>sequence 1
+  esp32-seq1>capture 4 100 5000
+  esp32-seq1>show
+  esp32-seq1>save /ffat/remote.txt
+  esp32-seq1>exit
+  esp32#>exec /ffat/remote.txt
+</pre>
+
+<p>
+The number of levels and bits must be even. "levels" reports an error if it is not, "bits" adds one extra bit.
 </p>
 
 <p><h2 id=show><a href="#top">&#8686;</a> DISPLAYING INFORMATION</h2></p>

@@ -12,7 +12,7 @@
   <ul>
     <li><a href="#wit">What is this? An example</a></li>
     <li><a href="#cee">Aliases : creating, editing, executing</a></li>
-    <li><a href="#show_alias">Displaying information on aliases</a></li>
+    <li><a href="#cee">Displaying information on aliases</a></li>
     <li><a href="#ifcond">Conditions and events: command "<b>if</b>"</a></li>
     <li><a href="#every">Periodic events: command "<b>every</b>"</a></li>
     <li><a href="#show_ifs">Displaying information on events</a></li>
@@ -33,9 +33,6 @@ Let's look at a simple home automation task: water pump control. This will give 
 <p>
 You have a water tank with two sensors: GPIO2 for "Water Too Low" and GPIO4 for "Water Too High".
 </p>
-<p>
-You have a water tank, with two sensors, GPIO2, for "Water Too Low" and another (GPIO4) is "Water Too High". 
-</p>
 
 <p>
 <pre>                        
@@ -54,11 +51,6 @@ You have a water tank, with two sensors, GPIO2, for "Water Too Low" and another 
                       water out
 
 </pre>
-</p>
-
-<p align=center>
-<img src="i/watertank.jpg" width="70%" height="70%" alt="Water Tank Scheme" /><br>
-<i>Fig. 1: Water Tank and Water Pump scheme</i>
 </p>
 
 <p>
@@ -87,8 +79,8 @@ The "<b>alias motor_on</b>" command creates a new alias named "motor_on". The sh
 
 <pre>
 esp32#>alias motor_on
-esp32-alias>pin 4 high delay 3000 low
-esp32-alias>pin 4 low 2 high
+esp32-alias>pin 20 high delay 3000 low
+esp32-alias>pin 21 high
 esp32-alias>Hello World!
 </pre>
 
@@ -101,8 +93,8 @@ You can list the alias contents at any time using the "<b>list</b>" command:
 <pre>
   esp32-alias>list
   % Alias "motor_on":
-  % 1: pin 4 high delay 3000 low
-  % 2: pin 2 high 4 low
+  % 1: pin 20 high delay 3000 low
+  % 2: pin 21 high
   % 3: Hello World!
   % --- END ---
 </pre>
@@ -112,8 +104,8 @@ The numbers are <i>line numbers</i>, which can be used with the "<b>delete</b>" 
   esp32-alias><b>del 3</b>
   esp32-alias><b>list</b>
   % Alias "motor_on":
-  % 1: pin 4 high delay 3000 low
-  % 2: pin 4 low 2 high
+  % 1: pin 20 high delay 3000 low
+  % 2: pin 21 high
   % --- END ---
 </pre>
 <b>NOTE:</b> "delete" without arguments removes the last command. "delete all" clears the entire alias.
@@ -123,7 +115,7 @@ The numbers are <i>line numbers</i>, which can be used with the "<b>delete</b>" 
 Now let’s define the "<b>motor_off</b>" alias:
 <pre>
   esp32#>alias motor_off
-  esp32-alias>pin 2 low 4 low
+  esp32-alias>pin 20 low 21 low
   esp32-alias>quit
   esp32#>
 </pre>
@@ -138,13 +130,13 @@ You’ve now created two aliases filled with commands, ready to be executed usin
 <p>
 Recall that GPIO2 (lower sensor) and GPIO4 (upper sensor) indicate water levels. GPIO4 voltage <i>rises</i> when the water reaches the upper sensor; GPIO2 voltage <i>falls</i> when the water drops below the lower sensor.
 
-For such events (signal rising/falling edges), the <b><a href="#if">if</a></b> command is used:
+For such events (signal rising/falling edges), the <b><a href="#ifcond">if</a></b> command is used:
 <pre>
   esp32#>if falling 2 exec motor_on
   esp32#>if rising 4 exec motor_off
 </pre>
 
-Entered conditions (if) start working immediately (unless <a href="#delay">otherwise specified</a>), monitoring the signal level
+Entered conditions (if) start working immediately (unless <a href="#every">otherwise specified</a>), monitoring the signal level
 on the sensors and turning the motor on/off at the appropriate time. Of course, this is a very simplified scheme. In reality, you will need to specify
 the <i>maximum allowed frequency</i> for event triggering.
 </p>
@@ -179,8 +171,8 @@ Example:
 <pre>
 esp32#>alias motor_off
 % Entering alias editing mode. "quit" to return
-esp32-alias>pin 2 low 4 low
-esp32-alias>echo Setting pins 2 and 4 low
+esp32-alias>pin 20 low 21 low
+esp32-alias>echo Setting pins 20 and 21 low
 esp32-alias>quit
 esp32#>
 </pre>
@@ -238,6 +230,7 @@ Motor spin-up, wait...Done.
 Pumping, wait...
 </pre>
 </p>
+<p>The short form is "<b>/motor_on</b>", it is the same as "exec motor_on". A file with shell commands can be executed too: "exec /ffat/script.txt".</p>
 </td></tr>
 </table>
 </p>
@@ -306,7 +299,6 @@ To prevent this, use the <b>rate-limit</b> keyword (or simply <b>rate</b> — ke
 This keyword takes a single parameter — the minimum interval in milliseconds between condition triggers. For example, specifying
 <b>rate-limit 500</b> ensures that the condition will not trigger more than once every half second (500 milliseconds). Events occurring more frequently than the set limit will be discarded, and the dropped events counter will increase:
 </p>
-<p align=center><img src="i/show_ifs.jpg" alt="show ifs command output" width="70%" height="70%"><br><i>Fig. 3: "show ifs" output, rate-limit</i></p>
 
 <table>
 <tr><td><b>Command</b></td><td><b>Description and examples</b></td></tr>
@@ -314,13 +306,12 @@ This keyword takes a single parameter — the minimum interval in milliseconds b
 <tr><td><p><b>if</b></p></td><td>
 <p>if <b>low</b>|<b>high</b> <i>PIN1</i> [<b>low</b>|<b>high</b> <i>PINn</i>]* [<b>max-exec</b> <i>NUM</i>] [<b>poll</b> <i>MILLIS</i>] <b>exec</b> <i>ALIAS_NAME</i> </p>
 
-<p>if <b>delete</b> [<b>gpio</b>] <i>NUM</i></p>
-<p>if <b>delete</b> <b>all</b></p>
-<p>if <b>clear</b> [<b>gpio</b>] <i>NUM</i></p>
-<p>if <b>clear</b> <b>all</b></p>
-<p>if <b>enable</b> NUM|<b>all</b></p>
-<p>if <b>disable</b> NUM<b>all</b></p>
-TBD:..
+<p><b>if delete|clear <i>ID</i>|<b>all</b>|<b>poll</b>|<b>gpio</b> <i>NUM</i></b><br>
+Delete a condition or reset its counters: by its ID (see "show if"), all of them, only polled ones, or all conditions of the pin <i>NUM</i>. "if delete all" removes "every" entries too.</p>
+<p><b>if enable|disable <i>ID</i>|<b>all</b></b><br>
+Enable or temporarily disable a condition.</p>
+<p><b>if save <i>ID</i>|<b>*</b> <i>FILE</i></b><br>
+Save conditions to a file. Use "exec <i>FILE</i>" to load them back.</p>
 </td></tr>
 </table>
 
@@ -345,26 +336,45 @@ If we define a simple periodic condition like this:
 the <i>first execution</i> will happen immediately, right after pressing &lt;Enter&gt;, and subsequent executions will occur every 24 hours.
 But what if we don’t want the first execution to happen immediately? We can use the <b>delay</b> keyword:
 <pre>
-  esp32#>every 1 day delay 1 hour exec My_Alias
+  esp32#>every 1 day delay 3600000 exec My_Alias
 </pre>
-In this version, the first execution will happen in one hour, and all subsequent executions will occur every 24 hours.
+The <b>delay</b> value is in milliseconds. In this version, the first execution will happen in one hour, and all subsequent executions will occur every 24 hours.
 </p>
 <p>
 <table>
 <tr><td><b>Command</b></td><td><b>Description and examples</b></td></tr>
 <tr><td><p><b>every</b></p></td><td>
 <p>every NUM <b>milliseconds</b>|<b>seconds</b>|<b>minutes</b>|<b>hours</b>|<b>days</b> [<b>max-exec</b> <i>NUM</i>] [<b>delay</b> <i>MILLIS</i>] <b>exec</b> <i>ALIAS_NAME</i> </p>
-<p>every <b>delete</b> NUM|<b>all</b></p>
-<p>every <b>clear</b> NUM|<b>all</b></p>
-<p>every <b>enable</b> NUM|<b>all</b></p>
-<p>every <b>disable</b> NUM<b>all</b></p>
-
-
-TBD:..
+<p>Example: every 500 ms, but no more than twice:
+<pre>
+  esp32#>every 500 millis max-exec 2 exec My_Alias
+</pre></p>
+<p><b>every delete|clear <i>ID</i>|<b>all</b></b><br>
+Delete an entry or reset its counters.</p>
+<p><b>every enable|disable <i>ID</i>|<b>all</b></b><br>
+Enable or temporarily disable an entry.</p>
+<p><b>every save <i>ID</i>|<b>*</b> <i>FILE</i></b><br>
+Save entries to a file.</p>
 </td></tr>
 </table>
 </p>
 
+
+<h2 id=show_ifs><a href="#top">&#8686;</a>DISPLAYING INFORMATION ON EVENTS</h2>
+<p>
+The "<b>show if</b>" command lists all conditions, "<b>show if</b> <i>ID</i>" displays details on a single one:
+<pre>
+esp32#>show if
+%ID#|  Hits | Last | Drops| Condition and action
+%---+-------+------+------+----------------------------------------------------
+%  4|      0|never |     0|if fall 2 hi 0 lo 4 rate 500 exec "a"
+%  5|      1|  0sec|     0|if lo 2 poll 1000 max 5 exec "a"
+%  3|!     2|  2sec|     4|every 500 milli max 2 exec "a"
+%---+-------+------+------+----------------------------------------------------
+</pre>
+<b>ID#</b> is the condition number, <b>Hits</b> is how many times it was triggered, <b>Last</b> is how long ago, <b>Drops</b> is how many events were skipped.
+The exclamation mark means that the <b>max-exec</b> limit has been reached.
+</p>
 
 </body>
 </html>

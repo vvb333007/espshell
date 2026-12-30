@@ -11,8 +11,8 @@
 <ul>
   <li><a href="#iic">I2C bus on ESP32</a></li>
   <li><a href="#up">Setting up & shutting down an I2C bus</a></li>
-  <li><a href="#scan">Scanning for devices</a></li>
-  <li><a href="#help">Sending and receiving data</a></li>
+  <li><a href="#up">Scanning for devices</a></li>
+  <li><a href="#up">Sending and receiving data</a></li>
   <li><a href="#examples">Examples: RTC & EEPROM access</a></li>
 </ul>
 
@@ -34,7 +34,7 @@ To configure or access an I<sup>2</sup>C interface, use the "<b>iic</b> <i>I2C_N
 
 <p>
 There are 6 commands available in I<sup>2</sup>C configuration mode:
-(You can also use commands from the main tree — for example, the "pin" command is available inside the "esp32-i2c>" tree.)
+(You can also use commands from the main tree â€” for example, the "pin" command is available inside the "esp32-i2c>" tree.)
 </p>
 
 <pre>
@@ -103,11 +103,11 @@ Now let's communicate with the clock chip to read the current time. We'll use th
 </pre>
 
 <p>
-The received bytes represent the current time: 22:25:24, third day of the week, 18th of September 2024. With the device's datasheet, you can interpret and communicate directly with it — helpful when developing a new I<sup>2</sup>C library.
+The received bytes represent the current time: 22:25:24, third day of the week, 18th of September 2024. With the device's datasheet, you can interpret and communicate directly with it â€” helpful when developing a new I<sup>2</sup>C library.
 </p>
 
 <p>
-For convenience, hexadecimal input does not require the "0x" prefix: you can enter "98" instead of "0x98", and it will be interpreted as hexadecimal.
+For convenience, hexadecimal input does not require the "0x" prefix: you can enter "98" instead of "0x98", and it will be interpreted as hexadecimal. This is only about data bytes: the device address must have the "0x" prefix.
 </p>
 
 <pre>
@@ -118,7 +118,7 @@ For convenience, hexadecimal input does not require the "0x" prefix: you can ent
     esp32-i2c>write 0x68 11 12 13
 </pre>
 
-<h2 id="examples"><a href="#top">&#8686;</a>Example: Reading from EEPROM (address 57)</h2>
+<h2 id="examples"><a href="#top">&#8686;</a>Example: Reading from EEPROM (address 0x57)</h2>
 
 <pre>
   esp32#>iic 0
@@ -130,7 +130,7 @@ For convenience, hexadecimal input does not require the "0x" prefix: you can ent
   % 2 devices found
   esp32-i2c>write 0x57 0 0
   % Sending 2 bytes over I<sup>2</sup>C0
-  esp32-i2c>read 57 56
+  esp32-i2c>read 0x57 56
   % I<sup>2</sup>C0 received 56 bytes:
         0  1  2  3   4  5  6  7   8  9  A  B   C  D  E  F   |0123456789ABCDEF
   ----------------------------------------------------------+----------------

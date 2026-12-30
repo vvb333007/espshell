@@ -13,12 +13,12 @@
 <p>
 There are cases when ESPShell is controlled by another piece of software; that is, it is not a human who issues commands and reads ESPShell responses.  
 When it is a Human&harr;Machine interface, we usually expect the Machine to echo our input back. That's why we see what we're typing in our terminal program and why we can edit our command line.  
-For a Machine&harr;Machine interface, we don't want any echo, as it would interfere with ESPShell's output — the Machine would need to filter out its own input.
+For a Machine&harr;Machine interface, we don't want any echo, as it would interfere with ESPShell's output â€” the Machine would need to filter out its own input.
 </p>
 <p>
 ESPShell handles this in the same way as modems do:  
 A modem is an example of both a Human&harr;Machine interface (e.g., AT commands typed in a terminal) and a Machine&harr;Machine interface (e.g., your Windows driver talking to the modem).  
-In modems, input echo can be enabled or disabled with <i>AT commands</i> ("<b>ATE1</b>" and <b>"ATE0"</b>"). In ESPShell, the "<b>echo on</b>" and "<b>echo off</b>" commands provide the same functionality.
+In modems, input echo can be enabled or disabled with <i>AT commands</i> ("<b>ATE1</b>" and "<b>ATE0</b>"). In ESPShell, the "<b>echo on</b>" and "<b>echo off</b>" commands provide the same functionality.
 </p>
 <p>
 All ESPShell output starts with a "%" symbol, which makes it easy to filter and parse if needed.
@@ -99,7 +99,7 @@ These commands do not appear in the general command list (shown with "?" or "hel
 </p>
 <p>
   This is equivalent to the "<b>ATE0</b>" command in modems.  
-  Even with echo off, features like line editing and history still work — they’re just not visible.
+  Even with echo off, features like line editing and history still work â€” they're just not visible.
 </p>
 <p>
   <b>echo on</b>: Enables input echo. This is the default behavior and is equivalent to the "<b>ATE1</b>" modem command.
@@ -130,7 +130,7 @@ Example: print hello world in green and red
   <b><font color=green>Hello</font>, <font color=red>World</font>!</b>
   esp32#>
 </pre>
-Main use of this command is to be used in <a href="Aliases.html">aliases</a> to display execution progress
+Main use of this command is to be used in <a href="Aliases_And_Events.html">aliases</a> to display execution progress
 </p>
 
 </td></tr>
@@ -142,7 +142,7 @@ Main use of this command is to be used in <a href="Aliases.html">aliases</a> to 
 </p><p>
   The default input is UART0 (or USB-CDC), but this can be changed using the "tty" command.  
   This is useful in automation scenarios where shell control is handed over to another user (e.g., connected to UART1).  
-  With this command you can "give" control, but you can't "take" it back — to regain control, the new user must run "tty 0" on UART1.
+  With this command you can "give" control, but you can't "take" it back â€” to regain control, the new user must run "tty 0" on UART1.
 </p>
 <p><pre>
   esp32#>tty 1
@@ -157,7 +157,7 @@ Main use of this command is to be used in <a href="Aliases.html">aliases</a> to 
   esp32#>
 </pre></p>
 <p>
-  <i>NUMBER</i> is the target UART number (0–3 depending on the ESP32 model), or 99 to switch to the USB-CDC interface (e.g., available on ESP32-S3).
+  <i>NUMBER</i> is the target UART number (0â€“3 depending on the ESP32 model), or 99 to switch to the USB-CDC interface (e.g., available on ESP32-S3).
 </p>
 
 </td></tr></table>

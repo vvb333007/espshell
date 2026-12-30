@@ -62,7 +62,7 @@ very large time intervals: "infinite" (see examples below)
 </p>
 
 <p>
-Arguments order ia not important, so commands "<b>count 4 trigger infinite</b>" and 
+Arguments order is not important, so commands "<b>count 4 trigger infinite</b>" and 
 "<b>count 4 infinite trigger</b>" are equivalents
 </p>
 
@@ -79,15 +79,15 @@ Keyword "filter <i>NANOSECONDS</i>" allows for rejecting pulses which are too sh
 
 <p><h2 id=simple><a href="#top">&#8686;</a>SIMPLE COUNTING & MEASUREMENTS INTERVAL</h2></p>
 <p>
-In its simpliest form, "count" command can be used like this, with just one 
+In its simplest form, "count" command can be used like this, with just one 
 argument, a pin number where measurements are made.
 </p>
 <p>
   Example: (Count pulses & measure frequency on pin#2)
 <pre>
   esp32#>count 2
-  % Counting pulses on GPIO2...(press <Enter> to abort)
-  % 0 pulses in 1.000 seconds (0.0 Hz, 0 interrupts)
+  % Counting pulses on GPIO2...(press &lt;Enter&gt; to abort)
+  % 0 pulses in approx. 1000 ms (0 Hz, 0 IRQs)
   esp32#>
 </pre>
 </p>
@@ -105,8 +105,8 @@ argument to the command:
 <p>
 <pre>
   esp32#>count 2 10000            <--- 10000 milliseconds measurement interval
-  % Counting pulses on GPIO2...(press <Enter> to abort)
-  % 0 pulses in 10.000 seconds (0.0 Hz, 0 interrupts)
+  % Counting pulses on GPIO2...(press &lt;Enter&gt; to abort)
+  % 0 pulses in approx. 10000 ms (0 Hz, 0 IRQs)
   esp32#>
 </pre>
 </p>
@@ -131,7 +131,7 @@ wrong frequency values afterwards.
 </p>
 
 <p>
-Instead one can use "<i>trigger</i>" keyword: if espsheel sees this keyword then the counter
+Instead one can use "<i>trigger</i>" keyword: if espshell sees this keyword then the counter
 gets suspended until the very first pulse. Once pulse is received, counter is resumed
 resulting in a more precise frequency values.
 </p>
@@ -151,7 +151,7 @@ follows:
 </p>
 
 <p>
-The command above **ignores** pulses which are shorter than 100ns. 
+The command above <b>ignores</b> pulses which are shorter than 100ns. 
 </p>
 
 <p>
@@ -190,8 +190,8 @@ wire to pin#4, where we will start a counter:
     esp32#>pwm 2 10000000
     esp32#>
     esp32#>count 4 filter 300
-    % Counting pulses on GPIO4...(press <Enter> to abort)
-    % 0 pulses in approx. 1.001 seconds (0 Hz, 0 interrupts)
+    % Counting pulses on GPIO4...(press &lt;Enter&gt; to abort)
+    % 0 pulses in approx. 1001 ms (0 Hz, 0 IRQs)
 </pre>
 </p>
 
@@ -208,8 +208,8 @@ Lets change our filter value to 50ns:
 <p>
 <pre>
     esp32#>count 4 filter 50  
-    % Counting pulses on GPIO4...(press <Enter> to abort)
-    % 10000000 pulses in approx. 1.000 seconds (10000000 Hz, 500 interrupts)
+    % Counting pulses on GPIO4...(press &lt;Enter&gt; to abort)
+    % 10000000 pulses in approx. 1000 ms (10000000 Hz, 500 IRQs)
 </pre>
 </p>
 
@@ -218,7 +218,7 @@ Now our PWM pulses were counted.
 </p>
 
 
-<p><h2 id=filter><a href="#top">&#8686;</a>RUNNING COUNTERS IN PARALLEL</h2></p>
+<p><h2 id=parallel><a href="#top">&#8686;</a>RUNNING COUNTERS IN PARALLEL</h2></p>
 
 <p>
 "count" is a blocking command: it blocks user from executing next commands until
@@ -244,8 +244,8 @@ need to count it.
   esp32#>
   esp32#>
   esp32#>kill 0x3ffb8ce4          <------- stop counting
-  % 0 pulses in 11.895 seconds (0.0 Hz, 0 interrupts)
-  % Background command "count" has finished its job
+  % 0 pulses in approx. 11895 ms (0 Hz, 0 IRQs)
+  % Finished: "count"
   esp32#>
 </pre>
 </p><p>  
@@ -257,8 +257,8 @@ need to count it.
 
 
 <p>
-Pulse counting can be interrupted at any moment by pressing <Enter> in either 
-termianl software or in Arduino IDE Serial Monitor. If command "count" was run 
+Pulse counting can be interrupted at any moment by pressing &lt;Enter&gt; in either 
+terminal software or in Arduino IDE Serial Monitor. If command "count" was run 
 in a background mode, then the only way to stop such a counter is to use "kill"
 command:
 </p><p>
@@ -271,11 +271,11 @@ command:
     esp32#>
     esp32#>
     esp32#>kill 0x3fca3914                 < -- Kill the counting process
-    % 0 pulses in approx. 8.984 seconds (0 Hz, 0 interrupts)
-    % Background command "count" has finished its job
+    % 0 pulses in approx. 8984 ms (0 Hz, 0 IRQs)
+    % Finished: "count"
     esp32#>
 </pre></p><p>
-It is perfectly ok to "kill" or otherwhise interrupt any counter: being 
+It is perfectly ok to "kill" or otherwise interrupt any counter: being 
 interrupted it retains all its measurements made to the moment of interruption.
 </p>
 
@@ -331,8 +331,8 @@ and count pulses on pin4:
 <pre>
   esp32#>pwm 2 20000
   esp32#>count  4
-  % Counting pulses on GPIO4...(press <Enter> to abort)
-  % 20000 pulses in 1.000 seconds (20000.0 Hz, 0 interrupts)
+  % Counting pulses on GPIO4...(press &lt;Enter&gt; to abort)
+  % 20000 pulses in approx. 1000 ms (20000 Hz, 0 IRQs)
   esp32#>
 </pre>
 </p>
